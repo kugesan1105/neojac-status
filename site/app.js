@@ -66,7 +66,12 @@ let state = { tab: "overview", q: "", f: {}, blockersOnly: false, open: null };
 
 /* ---------- links ---------- */
 const gh = (repo, kind, ref) => /^https?:/.test(ref) ? ref : `https://github.com/${repo}/${kind}/${ref}`;
-const refLabel = (kind, ref) => /^https?:/.test(ref) ? (kind === "pull" ? "PR" : "issue") : `#${ref}`;
+const refLabel = (kind, ref) => {
+  if (!/^https?:/.test(ref)) return `#${ref}`;
+  const m = ref.match(/github\.com\/([^/]+\/([^/]+))\/(?:issues|pull)\/(\d+)/);
+  if (!m) return kind === "pull" ? "PR" : "issue";
+  return m[1] === DATA.config.issues_repo ? `#${m[3]}` : `${m[2]}#${m[3]}`;
+};
 function refs(i) {
   const repo = DATA.config.issues_repo;
   let h = "";
