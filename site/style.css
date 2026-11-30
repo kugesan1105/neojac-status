@@ -152,10 +152,10 @@ main { padding-top: 28px; padding-bottom: 64px; }
 .intro { margin-bottom: 20px; }
 .intro h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.2; letter-spacing: -.025em; font-weight: 700; }
 .intro p { margin: 0; color: var(--muted); max-width: 760px; }
-.hero { position: relative; display: flex; align-items: center; min-height: 150px; }
+.hero { position: relative; display: flex; align-items: center; min-height: 120px; }
 .hero-text { position: relative; z-index: 1; max-width: 640px; }
 .hero-art {
-  position: absolute; z-index: 0; right: -28px; top: -28px; width: 420px; height: 210px; pointer-events: none;
+  position: absolute; z-index: 0; right: -16px; top: -18px; width: 320px; height: 160px; pointer-events: none;
   background: url("img/banner.webp") left center / auto 100% no-repeat;
   -webkit-mask-image: radial-gradient(ellipse 50% 50% at 58% 48%, #000 45%, transparent 100%);
   mask-image: radial-gradient(ellipse 50% 50% at 58% 48%, #000 45%, transparent 100%);
