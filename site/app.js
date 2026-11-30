@@ -164,9 +164,11 @@ function renderTabs() {
 }
 
 function renderIntro(tab) {
-  const searching = tab.id === "overview" && state.q;
+  const searching = tab.id === "overview" && (state.q || state.f.area);
   $("#intro").innerHTML = searching
-    ? `<h1>Search</h1><p>Everything that matches “${esc(state.q)}”, across all views.</p>`
+    ? (state.q
+      ? `<h1>Search</h1><p>Everything that matches “${esc(state.q)}”, across all views.</p>`
+      : `<h1>${esc(state.f.area)}</h1><p>Everything still open in this section: what is missing, its bugs and its blockers.</p>`)
     : tab.id === "overview"
       ? `<div class="banner"><img src="img/banner.webp" width="2400" height="600" alt="neojac status"></div><p>${esc(tab.blurb)}</p>`
       : `<h1>${esc(tab.title)}</h1><p>${esc(tab.blurb)}</p>`;
@@ -174,7 +176,7 @@ function renderIntro(tab) {
 
 function renderFilters(tab, base) {
   const el = $("#filters");
-  if (tab.id === "overview" && !state.q) { el.hidden = true; return; }
+  if (tab.id === "overview" && !state.q && !state.f.area) { el.hidden = true; return; }
   el.hidden = false;
   const opts = (f) => {
     const values = f.values ?? (f.key === "area" ? DATA.areas : STATUS_ORDER);
@@ -241,27 +243,43 @@ function cardsHtml(items) {
     </article>`).join("")}</div>`;
 }
 
-const emptyHtml = () => `<div class="empty"><img class="empty-art" src="img/flame.png" alt="" width="120" height="120" loading="lazy"><b>Nothing matches</b>Try another filter, or clear them.</div>`;
+const emptyHtml = () => `<div class="empty"><img class="empty-art" src="img/flame.webp" alt="" width="120" height="120" loading="lazy"><b>Nothing matches</b>Try another filter, or clear them.</div>`;
 
 function overviewHtml() {
-  const feats = DATA.items.filter((i) => i.kind === "feature");
-  const bugs = DATA.items.filter((i) => i.kind === "bug" && i.status !== "fixed");
-  const areas = DATA.areas
-    .map((a) => [a, feats.filter((i) => i.area === a), bugs.filter((i) => i.area === a)])
-    .filter(([, f, b]) => f.length || b.length);
-  const legend = ["partial", "in-progress", "unknown", "missing"]
-    .map((s) => `<span><i class="b-${s}" style="background:${statusColor(s)}"></i>${STATUS[s].label}</span>`).join("");
-  const unsupported = DATA.items.filter((i) => i.kind === "unsupported" && !done(i)).sort(byPriority);
+  const unsupported = DATA.items.filter((i) => i.kind === "unsupported").sort(byPriority);
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const sections = DATA.areas.map((a) => {
+    const all = DATA.items.filter((i) => i.area === a).sort(byPriority);
+    return {
+      a, all,
+      blockers: all.filter((i) => i.blocker === "yes").length,
+      bugs: all.filter((i) => i.kind === "bug").length,
+      build: all.filter((i) => i.kind !== "bug").length,
+      moving: all.filter((i) => i.status === "in-progress").length,
+    };
+  }).filter((x) => x.all.length)
+    .sort((x, y) => y.blockers - x.blockers || y.all.length - x.all.length);
+
+  const card = (x) => `
+    <article class="card sec${x.blockers ? " hot" : ""}" data-go="overview" data-f-area="${esc(x.a)}" tabindex="0" role="button">
+      <header>
+        <h3>${esc(x.a)}</h3>
+        <span class="big">${x.all.length}<small>open</small></span>
+      </header>
+      <div class="stats">
+        ${x.blockers ? `<span class="stat bad">${plural(x.blockers, "blocker")}</span>` : ""}
+        ${x.bugs ? `<span class="stat">${plural(x.bugs, "bug")}</span>` : ""}
+        ${x.build ? `<span class="stat">${x.build} to build</span>` : ""}
+        ${x.moving ? `<span class="stat info">${x.moving} in progress</span>` : ""}
+      </div>
+      <ul>${x.all.slice(0, 3).map((i) => `<li data-id="${esc(i.id)}">${prio(i.priority)}<span>${esc(i.title)}</span></li>`).join("")}</ul>
+      ${x.all.length > 3 ? `<span class="more-line">+ ${x.all.length - 3} more →</span>` : `<span class="more-line">Open section →</span>`}
+    </article>`;
 
   return `
-  <section class="card panel">
-    <h2>By section<button class="more" data-go="production" type="button">Production readiness →</button></h2>
-    <p class="hint">What is still to do in each section, from the docs, GitHub and the apps built on neojac so far. Not a full audit.</p>
-    <div class="legend">${legend}</div>
-    <div class="areas">${areas.map(([a, f, b]) => `<div class="area-row" data-go="${f.length ? "production" : "bugs"}" data-f-area="${esc(a)}" tabindex="0" role="button">
-      <span class="name">${esc(a)}</span>${f.length ? stackBar(f) : `<div class="bar"></div>`}
-      <span class="pct">${b.length ? `<span data-tip="Open bugs in ${esc(a)}">${plural(b.length, "bug")}</span>` : ""}</span></div>`).join("")}</div>
+  <section class="sections">
+    <div class="sec-head"><h2>By section</h2><p class="hint">What is still open in each section, from the docs, GitHub and the apps built on neojac so far. Not a full audit.</p></div>
+    <div class="sec-grid">${sections.map(card).join("")}</div>
   </section>
 
   <section class="card panel">
@@ -285,7 +303,7 @@ function render() {
   const base = tab.id === "overview" ? DATA.items : tabItems(tab);
   renderFilters(tab, base);
   const view = $("#view");
-  if (tab.id === "overview") view.innerHTML = state.q ? searchHtml() : overviewHtml();
+  if (tab.id === "overview") view.innerHTML = state.q || state.f.area ? searchHtml() : overviewHtml();
   else if (tab.cards) view.innerHTML = cardsHtml(applyFilters(base));
   else view.innerHTML = groupedList(applyFilters(base), tab.group);
   for (const img of view.querySelectorAll("img.avatar")) {
@@ -341,6 +359,8 @@ function closeItem() { if (!state.open) return; state.open = null; writeHash(fal
 function bind() {
   $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
   $("#view").addEventListener("click", (e) => {
+    const li = e.target.closest(".sec li[data-id]");
+    if (li) return openItem(li.dataset.id);
     const g = e.target.closest("[data-go]");
     if (g) { const f = {}; for (const [k, v] of Object.entries(g.dataset)) if (k.startsWith("f")) f[k.slice(1).toLowerCase()] = v; return go(g.dataset.go, f); }
     const it = e.target.closest("[data-id]");
