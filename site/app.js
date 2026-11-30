@@ -7,7 +7,7 @@ const STATUS = {
   open: { label: "Open", tip: "The bug is still there" },
   fixed: { label: "Fixed", tip: "Fixed on main" },
 };
-const STATUS_ORDER = ["missing", "open", "partial", "in-progress", "unknown", "supported", "fixed"];
+const STATUS_ORDER = ["missing", "open", "partial", "in-progress", "unknown"];
 const FIX_IN = {
   open: { label: "Open repo", tip: "Fixable in the open neojac repo: abstractions, plugins, stdjac, docs" },
   private: { label: "Private compiler", tip: "Needs the closed-source compiler or toolchain" },
@@ -26,12 +26,12 @@ const TABS = [
   {
     id: "overview", label: "Overview",
     title: "neojac status",
-    blurb: "What neojac supports, what is missing, the bugs and the blockers, section by section. One CSV in the repo is the source; a merged pull request updates this page.",
+    blurb: "What neojac is missing, its bugs and its blockers, section by section. One CSV in the repo is the source; a merged pull request updates this page.",
   },
   {
     id: "production", label: "Production readiness", filter: (i) => i.kind === "feature", group: "area",
     title: "Production readiness",
-    blurb: "Every capability a production app needs, by area. Supported means it works today; the rest is the road.",
+    blurb: "What a production app needs and neojac does not fully have yet, section by section.",
   },
   {
     id: "unsupported", label: "Not supported", filter: (i) => i.kind === "unsupported", cards: true,
@@ -103,7 +103,7 @@ function stackBar(items) {
   const n = items.length || 1;
   const counts = {};
   for (const i of items) counts[i.status] = (counts[i.status] ?? 0) + 1;
-  return `<div class="bar">${["supported", "partial", "in-progress", "unknown", "missing"]
+  return `<div class="bar">${["partial", "in-progress", "unknown", "missing"]
     .filter((s) => counts[s])
     .map((s) => `<span class="b-${s}" style="width:${(counts[s] / n) * 100}%" data-tip="${counts[s]} ${esc(STATUS[s].label.toLowerCase())}"></span>`)
     .join("")}</div>`;
@@ -247,15 +247,15 @@ function overviewHtml() {
   const areas = DATA.areas
     .map((a) => [a, feats.filter((i) => i.area === a), bugs.filter((i) => i.area === a)])
     .filter(([, f, b]) => f.length || b.length);
-  const legend = ["supported", "partial", "in-progress", "unknown", "missing"]
+  const legend = ["partial", "in-progress", "unknown", "missing"]
     .map((s) => `<span><i class="b-${s}" style="background:${statusColor(s)}"></i>${STATUS[s].label}</span>`).join("");
   const unsupported = DATA.items.filter((i) => i.kind === "unsupported" && !done(i)).sort(byPriority);
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
   return `
   <section class="card panel">
-    <h2>By section<button class="more" data-go="production" type="button">All capabilities →</button></h2>
-    <p class="hint">What has been checked so far, from the docs, GitHub and the apps built on neojac. Not a full audit.</p>
+    <h2>By section<button class="more" data-go="production" type="button">Production readiness →</button></h2>
+    <p class="hint">What is still to do in each section, from the docs, GitHub and the apps built on neojac so far. Not a full audit.</p>
     <div class="legend">${legend}</div>
     <div class="areas">${areas.map(([a, f, b]) => `<div class="area-row" data-go="${f.length ? "production" : "bugs"}" data-f-area="${esc(a)}" tabindex="0" role="button">
       <span class="name">${esc(a)}</span>${f.length ? stackBar(f) : `<div class="bar"></div>`}
@@ -395,7 +395,7 @@ function footer() {
   const tracker = DATA.config.tracker_repo;
   const when = new Date(DATA.built);
   $("#foot").innerHTML = `
-    <span>${DATA.items.length} items · updated ${esc(when.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }))}</span>
+    <span>${DATA.items.length} open items · updated ${esc(when.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }))}</span>
     <span class="grow"></span>
     <a href="items.csv" download>Download CSV</a>
     <a href="template.csv" download>Blank sheet</a>
@@ -410,6 +410,7 @@ async function main() {
     const res = await fetch("items.json", { cache: "no-cache" });
     if (!res.ok) throw new Error(`items.json answered ${res.status}`);
     DATA = await res.json();
+    DATA.items = DATA.items.filter((i) => !done(i));
   } catch (err) {
     $("#view").innerHTML = `<div class="empty"><b>Could not load the data</b>${esc(err.message)}</div>`;
     return;
