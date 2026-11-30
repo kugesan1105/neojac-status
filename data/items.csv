@@ -1,6 +1,5 @@
 id,kind,title,area,topic,priority,status,blocker,fix_in,owner,issue,pr,summary,source,updated
 F-001,feature,SQLite store,Database,Stores,P1,supported,no,open,,,,The sqlite plugin keeps the graph in one file; several instances can share it.,docs/apps/plugins.md,2026-11-30
-F-002,feature,Postgres / managed SQL store,Database,Stores,P0,missing,yes,open,,45,,"Only SQLite ships, so an app cannot keep its data in Postgres or a managed database.",,2026-11-30
 F-003,feature,Several instances on one store,Scale,Multiple instances,P0,supported,no,open,,,,"Optimistic versions; a conflicting call reruns up to 4 times, then answers 409. Ledger: 2 instances, 40 of 80 transfers ok, 4×409, zero drift.",Ledger load/race2.py,2026-11-30
 F-004,feature,Crash safety: each call writes all or nothing,Database,Durability,P0,supported,no,open,,,,"Ledger under kill -9 every 8–15 s: 4,625 transfers, 0 balance mismatches, 0 drift.",Ledger chaos/kill9.py,2026-11-30
 F-005,feature,Consistent reads in the sqlite store,Database,Reads,P2,in-progress,no,open,MusabMahmoodh,,70,What since and rows give is read at one moment.,,2026-11-30
@@ -15,7 +14,6 @@ B-028,bug,@restspec routes cannot take parameters from the query or a JSON body,
 B-032,bug,@restspec has no path parameters ({name}),Server & HTTP,restspec,P1,in-progress,no,open,MusabMahmoodh,,78,A segment of a route's path written {name} is that parameter.,,2026-11-30
 B-029,bug,An endpoint cannot read request headers or set its reply's status and headers,Server & HTTP,Requests & replies,P0,open,yes,both,,44,,"An endpoint cannot read the request or set its status and headers: no cookies, cache headers or custom 429s.",,2026-11-30
 B-030,bug,"A raised error is always a bare 500, never a typed HTTP status",Server & HTTP,Requests & replies,P1,open,no,both,,44,,"A raised exception answers a bare 500 '<fn> failed', so refusals travel as ok:false inside a 200.",Ledger finding raised-error-is-a-bare-500,2026-11-30
-F-017,feature,WebSockets and server push,Server & HTTP,Realtime,P1,missing,no,both,marsninja,,,"The transport contract is one request in, one response out; push needs the compiler and @jac/runtime/core.",abstractions/transport/contract.jac,2026-11-30
 B-033,bug,"@limit counts per instance, so N instances allow N times the limit",Server & HTTP,Rate limits,P1,open,no,open,,,,Works per instance (memory_limits); there is no plugin that shares counts across instances.,abstractions/limits,2026-11-30
 F-019,feature,Client address behind a gateway,Server & HTTP,Requests & replies,P2,supported,no,open,,,,JAC_TRANSPORT_CLIENT_HEADER names the header that carries it.,docs/apps/server.md,2026-11-30
 F-020,feature,Username and password accounts,Auth & security,Accounts,P0,supported,no,open,,,,"The accounts plugin: sessions, hashing, attempt limits.",docs/apps/plugins.md,2026-11-30
@@ -26,7 +24,6 @@ F-024,feature,"Roles (admin, staff, user)",Auth & security,Access control,P1,par
 F-025,feature,LLM calls (by llm) with Anthropic and OpenAI-compatible models,by llm,Models,P0,supported,no,open,,,,"Tools, agents, streaming answers; OpenAI-compatible APIs (Groq, OpenRouter, Ollama, vLLM).",docs/language/by-and-sem.md,2026-11-30
 F-026,feature,Images and PDFs as LLM input,by llm,Input,P1,in-progress,no,open,MalithaPrabhashana,,79,by llm(media=...).,,2026-11-30
 F-027,feature,by llm() on methods,by llm,Language support,P2,missing,no,private,,43,,E5090: an agent whose model call closes over its object's state must be restructured.,,2026-11-30
-F-028,feature,Embeddings and retrieval (RAG),by llm,Retrieval,P2,missing,no,open,,,,No embedding call or vector index in the llm abstraction.,abstractions/llm/contract.jac,2026-11-30
 F-029,feature,Background jobs (@job),Jobs & schedule,Jobs,P1,supported,no,open,,,,process_jobs runs jobs in the server's process.,abstractions/jobs,2026-11-30
 F-030,feature,Interval schedules (@schedule),Jobs & schedule,Schedules,P1,supported,no,open,,,,@schedule(interval=...).,docs/apps/server.md,2026-11-30
 F-031,feature,Cron schedules,Jobs & schedule,Schedules,P1,in-progress,no,open,MusabMahmoodh,42,76,Run at the minutes a cron expression names.,,2026-11-30
@@ -39,9 +36,7 @@ F-037,feature,Native UI rendering with Rune,UI & pages,Native UI,P2,in-progress,
 F-038,feature,"Phone apps (iOS, Android)",Mobile & desktop,Phone,P1,supported,no,open,,,,"Hermes spaces, React Native through @jac/mobui, bundled by Expo.",docs/apps/hosts.md,2026-11-30
 F-039,feature,Desktop apps,Mobile & desktop,Desktop,P2,supported,no,open,,,,"A browser space run in a window of its own, with local users.",docs/apps/hosts.md,2026-11-30
 F-040,feature,Hosting with neojac launch,Deploy & hosting,neojac launch,P0,supported,no,private,,,,"launch.neojac.dev: scales to zero, secrets, logs, domains.",docs/toolchain/launch.md,2026-11-30
-F-041,feature,"Places: Supabase, AWS, Google Cloud, Azure",Deploy & hosting,Places,P1,missing,no,open,,85,,"A place is a directory with [provides]; none exists for a cloud yet. No assignee, no PR.",,2026-11-30
 F-042,feature,Cross-compile to six platforms,Deploy & hosting,Build targets,P1,supported,no,private,,,,"macOS, Linux (x86-64, arm64), Windows, wasm32-wasi; no other toolchain needed.",docs/toolchain/build.md,2026-11-30
-F-043,feature,"Metrics and tracing (OpenTelemetry, Prometheus)",Observability,Metrics & traces,P1,missing,no,open,,,,Nothing in the docs or abstractions exports metrics or traces.,docs/,2026-11-30
 F-044,feature,Logs on hosted apps,Observability,Logs,P1,supported,no,private,,,,neojac launch logs.,docs/toolchain/launch.md,2026-11-30
 F-045,feature,Debug line info for profilers,Observability,Profiling,P2,missing,no,private,,110,,No way to build with line info: profilers cannot map samples to Jac source.,,2026-11-30
 F-046,feature,Language server (LSP),Tooling,Editor,P1,supported,no,private,,,,neojac lsp.,docs/toolchain/lsp.md,2026-11-30
@@ -51,7 +46,7 @@ F-049,feature,Schema migrations for stored nodes,Database,Schema changes,P1,unkn
 F-050,feature,Backups and restore,Database,Durability,P1,unknown,no,tbd,,,,Not described in the docs for served apps.,,2026-11-30
 U-001,unsupported,"Realtime apps (WebSockets, push, live updates)",Server & HTTP,Realtime,P1,missing,no,both,marsninja,,,"Chat, multiplayer, live dashboards and collaboration need a socket or server push.",,2026-11-30
 U-002,unsupported,Game development engine,Ecosystem,Games,P3,partial,no,open,,,,"Games can be written against raylib through C interop (examples/raylib_shooter); there is no engine, scene graph, physics or asset pipeline.",examples/raylib_shooter,2026-11-30
-U-003,unsupported,"Managed databases (Postgres, MySQL, MongoDB, Redis)",Database,Stores,P0,missing,no,open,,45,,Only the SQLite store ships. Tracked as F-002.,,2026-11-30
+U-003,unsupported,"Managed databases (Postgres, MySQL, MongoDB, Redis)",Database,Stores,P0,missing,yes,open,,45,,"Only SQLite ships, so an app cannot keep its data in Postgres, MySQL, MongoDB, Redis or a managed database.",,2026-11-30
 U-004,unsupported,"Deploying to AWS, Google Cloud, Azure, Supabase",Deploy & hosting,Places,P1,missing,no,open,,85,,Only neojac launch and self-hosting a binary today.,,2026-11-30
 U-005,unsupported,Kubernetes and KEDA autoscaling,Scale,Autoscaling,P2,missing,no,open,,,,No manifests or scaler; neojac launch scales apps itself.,,2026-11-30
 U-006,unsupported,"Message brokers and pub/sub (Kafka, RabbitMQ, NATS)",Scale,Queues,P2,missing,no,open,,,,Jobs run in-process; no shared queue across instances.,abstractions/jobs,2026-11-30
