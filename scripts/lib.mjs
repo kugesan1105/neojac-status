@@ -93,3 +93,28 @@ export function validate(header, records) {
   });
   return errors;
 }
+
+export const APP_COLUMNS = [
+  "id", "name", "like", "tier", "team", "stress", "target", "surfaces",
+  "status", "owner", "pr", "version", "found_by", "notes", "updated",
+];
+export const APP_STATUS = ["not-started", "building", "pr-open", "merged", "done", "paused"];
+
+export function validateApps(header, records) {
+  const errors = [];
+  for (const c of APP_COLUMNS) if (!header.includes(c)) errors.push(`missing column "${c}"`);
+  for (const h of header) if (!APP_COLUMNS.includes(h)) errors.push(`unknown column "${h}"`);
+  const seen = new Set();
+  records.forEach((r, i) => {
+    const at = `row ${i + 2} (${r.id || "no id"})`;
+    if (!r.id) errors.push(`${at}: id is empty`);
+    else if (seen.has(r.id)) errors.push(`${at}: id is used twice`);
+    seen.add(r.id);
+    if (!r.name) errors.push(`${at}: name is empty`);
+    if (!APP_STATUS.includes(r.status)) errors.push(`${at}: status "${r.status}" is not one of: ${APP_STATUS.join(", ")}`);
+    if (r.tier && !/^[1-4]$/.test(r.tier)) errors.push(`${at}: tier is 1 to 4, not "${r.tier}"`);
+    if (r.pr && !/^(\d+|https:\/\/\S+)$/.test(r.pr)) errors.push(`${at}: pr is a number or a https:// link, not "${r.pr}"`);
+    if (r.updated && !/^\d{4}-\d{2}-\d{2}$/.test(r.updated)) errors.push(`${at}: updated is YYYY-MM-DD, not "${r.updated}"`);
+  });
+  return errors;
+}

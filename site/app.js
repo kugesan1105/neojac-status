@@ -34,6 +34,11 @@ const TABS = [
     blurb: "What neojac cannot do yet: the big things people ask about first, then every smaller missing piece, section by section.",
   },
   {
+    id: "apps", label: "Apps", appsView: true,
+    title: "The 16 apps",
+    blurb: "The battle-test programme (jaseci-labs/jac#10959): 16 apps, each modelled on a real product and built to break one scale surface. Each run lands as a pull request in jacify-lab, with its findings.",
+  },
+  {
     id: "bugs", label: "Bugs", filter: (i) => i.kind === "bug", group: "area",
     title: "Bugs",
     blurb: "What works wrongly or slowly, section by section. From GitHub issues and from building real apps on neojac.",
@@ -144,7 +149,7 @@ function go(tab, f = {}) {
 /* ---------- render ---------- */
 function renderTabs() {
   $("#tabs").innerHTML = TABS.map((t) => {
-    const n = t.id === "overview" ? "" : tabItems(t).length;
+    const n = t.id === "overview" ? "" : t.appsView ? `${programme().filter((a) => a.status !== "not-started").length}/${programme().length}` : tabItems(t).length;
     const hot = t.hot && n ? " hot" : "";
     return `<button class="tab" role="tab" data-tab="${t.id}" aria-selected="${t.id === state.tab}">
       <span>${esc(t.label)}</span>${n !== "" ? `<span class="count${hot}">${n}</span>` : ""}</button>`;
@@ -158,6 +163,8 @@ function renderIntro(tab) {
       ? `<h1>Search</h1><p>Everything that matches “${esc(state.q)}”, across all views.</p>`
       : state.blockersOnly
         ? `<h1>Blockers</h1><p>What stops a real app from going to production on neojac today, missing or broken.</p>`
+        : state.f.found_by
+          ? `<h1>Found by ${esc(state.f.found_by)}</h1><p>Every open item this run found, missing or broken.</p>`
         : state.f.area
           ? `<h1>${esc(state.f.area)}</h1><p>Everything still open in this section: what is missing, its bugs and its blockers.</p>`
           : `<h1>Everything open</h1><p>Every open item that matches the filters, missing or broken.</p>`)
@@ -168,6 +175,7 @@ function renderIntro(tab) {
 
 function renderFilters(tab, base) {
   const el = $("#filters");
+  if (tab.appsView) { el.hidden = true; return; }
   if (tab.id === "overview" && !state.q && !state.blockersOnly && !Object.values(state.f).some(Boolean)) { el.hidden = true; return; }
   el.hidden = false;
   const opts = (f) => {
@@ -223,6 +231,58 @@ function groupedList(items, by) {
     return `<section class="group" id="sec-${esc(k.replace(/\W+/g, "-").toLowerCase())}"><div class="group-head"><h3>${esc(name(k))}</h3><span class="n">${g.length}</span>${progress}</div>
       <div class="card rows">${body}</div></section>`;
   }).join("");
+}
+
+const APP_STATUS = {
+  "not-started": { label: "Not started", cls: "s-unknown" },
+  building: { label: "Building", cls: "s-in-progress" },
+  "pr-open": { label: "PR open", cls: "s-partial" },
+  merged: { label: "Merged", cls: "s-supported" },
+  done: { label: "Done", cls: "s-supported" },
+  paused: { label: "Paused", cls: "s-unknown" },
+};
+const programme = () => (DATA.apps || []).filter((a) => /^\d+$/.test(a.id));
+const otherRuns = () => (DATA.apps || []).filter((a) => !/^\d+$/.test(a.id));
+const LAB = "jaseci-labs/jacify-lab";
+
+function appCard(a, small) {
+  const st = APP_STATUS[a.status] ?? { label: a.status, cls: "s-unknown" };
+  const open = a.found_by ? DATA.items.filter((i) => foundBy(i).includes(a.found_by)) : [];
+  const blockers = open.filter((i) => i.blocker === "yes").length;
+  const pr = a.pr ? (/^https?:/.test(a.pr) ? a.pr : `https://github.com/${LAB}/pull/${a.pr}`) : "";
+  return `<article class="card app${a.status === "not-started" ? " idle" : ""}">
+    <header>
+      ${small ? "" : `<span class="app-no">${esc(a.id)}</span>`}
+      <div class="app-name"><h3>${esc(a.name)}</h3><span>like ${esc(a.like)}</span></div>
+      <span class="pill ${st.cls}"><span class="dot"></span>${esc(st.label)}</span>
+    </header>
+    ${small ? `<p class="app-line">${esc(a.stress)}</p>` : `
+    <dl class="app-facts">
+      <dt>Breaks</dt><dd>${esc(a.stress)}</dd>
+      <dt>Target</dt><dd>${esc(a.target)}</dd>
+      <dt>Surfaces</dt><dd class="faint">${esc(a.surfaces)}</dd>
+    </dl>`}
+    ${a.notes ? `<p class="app-note">${esc(a.notes)}</p>` : ""}
+    <footer>
+      ${small ? "" : `<span class="tag" data-tip="Tier ${esc(a.tier)} of 4, heaviest is 4; team of ${esc(a.team)}">Tier ${esc(a.tier)} · ${esc(a.team)} people</span>`}
+      ${a.version ? `<span class="tag" data-tip="neojac version the run used">neojac ${esc(a.version)}</span>` : ""}
+      ${avatar(a.owner)}
+      <span class="grow"></span>
+      ${a.found_by ? `<a class="app-link${blockers ? " hot" : ""}" href="#/overview?found_by=${encodeURIComponent(a.found_by)}">${open.length} open finding${open.length === 1 ? "" : "s"}${blockers ? ` · ${blockers} blocker${blockers === 1 ? "" : "s"}` : ""} →</a>` : ""}
+      ${pr ? `<a class="app-link" href="${esc(pr)}" target="_blank" rel="noopener">PR #${esc(a.pr.replace(/.*\//, ""))} ↗</a>` : `<span class="faint small">No PR yet</span>`}
+    </footer>
+  </article>`;
+}
+
+function appsHtml() {
+  const apps = programme(), other = otherRuns();
+  const count = (st) => apps.filter((a) => a.status === st).length;
+  const steps = ["not-started", "building", "pr-open", "merged", "done"].filter((st) => count(st) || st !== "paused");
+  return `
+  <div class="app-steps">${steps.map((st) => `<div class="app-step"><span class="pill ${APP_STATUS[st].cls}"><span class="dot"></span>${APP_STATUS[st].label}</span><b>${count(st)}</b></div>`).join("")}</div>
+  <div class="app-grid">${apps.map((a) => appCard(a, false)).join("")}</div>
+  ${other.length ? `<section class="group" style="margin-top:28px"><div class="group-head"><h3>Other runs</h3><span class="n">${other.length}</span><span class="hint" style="margin-left:6px">Ports of existing open-source apps, outside the 16</span></div>
+  <div class="app-grid small">${other.map((a) => appCard(a, true)).join("")}</div></section>` : ""}`;
 }
 
 function mixedHtml(items) {
@@ -306,7 +366,8 @@ function render() {
   renderFilters(tab, base);
   const view = $("#view");
   const filtered = state.q || state.blockersOnly || Object.values(state.f).some(Boolean);
-  if (tab.id === "overview") view.innerHTML = filtered ? searchHtml() : overviewHtml();
+  if (tab.appsView) view.innerHTML = appsHtml();
+  else if (tab.id === "overview") view.innerHTML = filtered ? searchHtml() : overviewHtml();
   else if (tab.mixed) view.innerHTML = mixedHtml(applyFilters(base));
   else if (tab.cards) view.innerHTML = cardsHtml(applyFilters(base));
   else view.innerHTML = groupedList(applyFilters(base), tab.group);
@@ -430,7 +491,7 @@ function footer() {
     <a href="items.csv" download>Download CSV</a>
     <a href="template.csv" download>Blank sheet</a>
     ${tracker ? `<a href="https://github.com/${esc(tracker)}" target="_blank" rel="noopener">Source on GitHub</a>` : ""}
-    <span>Keys: <kbd>/</kbd> search · <kbd>1</kbd>–<kbd>3</kbd> views · <kbd>Esc</kbd> close</span>`;
+    <span>Keys: <kbd>/</kbd> search · <kbd>1</kbd>–<kbd>4</kbd> views · <kbd>Esc</kbd> close</span>`;
   const c = $("#contribute");
   if (tracker) c.href = `https://github.com/${tracker}/blob/main/CONTRIBUTING.md`; else c.remove();
 }

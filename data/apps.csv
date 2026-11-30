@@ -1,0 +1,20 @@
+id,name,like,tier,team,stress,target,surfaces,status,owner,pr,version,found_by,notes,updated
+01,Pulse,"Slido, Kahoot",1,2,"Answer bursts, live leaderboards",100k players answer within 5 s,"walkers, JWT auth, root isolation, WebSockets",not-started,,,,,,2026-11-30
+02,Snip,Bitly,1,2,"Hot-key reads, one hot counter","20k RPS redirects, 100M links","@restspec, raw responses, promoted fields, rate limit",not-started,,,,,,2026-11-30
+03,Arena,"Chess.com, Lichess",2,3,Realtime fan-out across replicas,50k live games,"WebSocket broadcast, sticky sessions, @schedule",not-started,,,,,,2026-11-30
+04,Drop,"Ticketmaster, Nike SNKRS",2,3,Write contention on one node,"500k queued, 0 double-sold seats","consistency model, HPA burst, holds",not-started,,,,,,2026-11-30
+05,Ledger,"Venmo, Wise",3,3,Money-correct concurrency + crashes,"2k TPS, 0 drift","commit semantics, idempotency, recovery",pr-open,kugesan1105,4,0.5.6,Ledger app,"Built abstraction first; 2,854 + 1,771 transfers under kill -9 with 0 drift. 2k TPS not reached: 60-140/s on one instance.",2026-11-30
+06,Reel,"Netflix, YouTube",3,4,CPU-heavy transcoding + heartbeat writes,"200 hours video/day, 100k viewers","store() S3, async walkers, KEDA, byLLM",not-started,,,,,,2026-11-30
+07,Murmur,"Twitter/X, Instagram",4,5,Deep graph reads at 10M posts,feed p95 < 150 ms at 1M users,"typed hops, traverse API, Postgres anchors",not-started,,,,,,2026-11-30
+08,Firehose,"Tesla fleet, Datadog",3,4,Sustained write throughput,50k events/s for 24 h,"event streaming, webhooks, API keys, retention",not-started,,,,,,2026-11-30
+09,Cronhub,"Cronitor, Temporal",2,3,Scheduler correctness,"100k jobs, exactly-once fires","@schedule, jobs REST API, run history",not-started,,,,,,2026-11-30
+10,Workspace,"Slack, Notion",4,5,Tenant isolation + ACL,"500 orgs, 0 cross-tenant leaks","grant/revoke, roles, SSO, admin portal",not-started,,,,,,2026-11-30
+11,Bazaar,"Amazon, Uber Eats",4,6,Service-to-service under failure,2k RPS across 7 services,"service apps, gateway HA, per-app scaling",not-started,,,,,,2026-11-30
+12,Helpdesk,"Intercom Fin, Zendesk",3,4,"Slow LLM upstream, long requests",1k concurrent 20-60 s calls,"byLLM, timeouts, KEDA custom metric",not-started,,,,,,2026-11-30
+13,Relay,"Zapier, Svix",2,3,"Cold start from zero, retries",0 lost events across wakes,"KEDA HTTP add-on, signed webhooks, emailer",not-started,,,,,,2026-11-30
+14,Canvas,"Figma, Miro",4,5,Concurrent edits on shared state,50 editors/board converge,"WebSockets, .cl.jac client, large payloads",not-started,,,,,,2026-11-30
+15,Bank Run,Netflix Chaos Monkey,4,3,"Everything, for 72 h","flat memory, invariants hold","rolling deploys, schema evolution, DB failover",not-started,,,,,,2026-11-30
+16,Last Circle,"PUBG, Fortnite",4,6,High-tick game state + matchmaking,1k matches x 100 players,"WebSockets at 20 Hz, matchmaking, leaderboards",not-started,,,,,,2026-11-30
+R2,plane,"Linear, Jira (a port)",,,Port of makeplane/plane,,,pr-open,kugesan1105,1,0.3.2,plane port,Run 2: port of makeplane/plane.,2026-11-30
+R3,isso,Disqus (a port),,,Port of isso-comments/isso,,,pr-open,SupulHeshan,2,0.4.0,isso port,Run 3: 119 of 127 requests answered exactly as the original.,2026-11-30
+R4,lccn predictor,LeetCode contest predictor (a port),,,Port of baoliay2008/lccn_predictor,,,pr-open,RavimalRanathunga,3,0.5.6,lccn predictor port,"Run 4: Elo/FFT results bit-identical to the original; 18,000-user contest in 67 s.",2026-11-30
