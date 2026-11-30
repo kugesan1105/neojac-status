@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>neojac status</title>
+  <meta name="description" content="What neojac supports, what is missing, the bugs and the blockers on the way to production grade.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      const t = localStorage.getItem("theme");
+      if (t) document.documentElement.dataset.theme = t;
+      else if (matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.dataset.theme = "light";
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#/overview" aria-label="neojac status, overview">
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.2 3.4 4.8 5.2 4.8 9.6A4.8 4.8 0 0 1 12 16.4a4.8 4.8 0 0 1-4.8-4.8c0-1.8.8-3.1 1.7-4.2.2 1.6 1 2.6 2.1 2.9C10.4 7.6 11 4.6 12 2Z"/><path d="M6 18.5h12M8.5 21.5h7" /></svg>
+        <span class="brand-name">neojac</span><span class="brand-sub">status</span>
+      </a>
+      <label class="search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>
+        <input id="q" type="search" placeholder="Search features, bugs, issues…" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+      </label>
+      <div class="top-actions">
+        <a id="contribute" class="btn ghost" href="#" target="_blank" rel="noopener">Contribute</a>
+        <button id="theme" class="btn icon" type="button" aria-label="Switch theme" data-tip="Switch theme">
+          <svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6 16 16M4 16l1.4-1.4M14.6 5.4 16 4"/></svg>
+          <svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9Z"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views"></nav>
+  </header>
+
+  <main id="main">
+    <section class="intro" id="intro"></section>
+    <div class="filters" id="filters" hidden></div>
+    <div id="view" aria-live="polite"><div class="loading">Loading…</div></div>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" tabindex="-1"></aside>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

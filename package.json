@@ -1,0 +1,12 @@
+{
+  "name": "neojac-status",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "merge": "node scripts/merge.mjs",
+    "dev": "node scripts/build.mjs && cd dist && python3 -m http.server 8788"
+  },
+  "engines": { "node": ">=18" }
+}

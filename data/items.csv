@@ -1,0 +1,90 @@
+id,kind,title,area,priority,status,blocker,fix_in,owner,issue,pr,summary,source,updated
+F-001,feature,SQLite store,Data & store,P1,supported,no,open,,,,The sqlite plugin keeps the graph in one file; several instances can share it.,docs/apps/plugins.md,2026-11-30
+F-002,feature,Postgres / managed SQL store,Data & store,P0,missing,yes,open,,45,,"Only SQLite ships, so an app cannot keep its data in Postgres or a managed database.",,2026-11-30
+F-003,feature,Several instances on one store,Data & store,P0,supported,no,open,,,,"Optimistic versions; a conflicting call reruns up to 4 times, then answers 409. Ledger: 2 instances, 40 of 80 transfers ok, 4×409, zero drift.",Ledger load/race2.py,2026-11-30
+F-004,feature,Crash safety: each call writes all or nothing,Data & store,P0,supported,no,open,,,,"Ledger under kill -9 every 8–15 s: 4,625 transfers, 0 balance mismatches, 0 drift.",Ledger chaos/kill9.py,2026-11-30
+F-005,feature,Consistent reads in the sqlite store,Data & store,P2,in-progress,no,open,MusabMahmoodh,,70,What since and rows give is read at one moment.,,2026-11-30
+F-006,feature,Call latency independent of graph size,Graph runtime,P0,missing,no,open,,75,,"Each call re-serialises every node any earlier call reached, so the cost grows with what was ever read. Tracked as bug B-001.",stdjac/impl/graph.impl.jac:913; Ledger finding one-scan-slows-every-later-call,2026-11-30
+F-007,feature,Per-user data isolation (root per caller),Auth & security,P0,supported,no,open,,,,Each caller has its own root; anonymous calls to :prot endpoints answer 401.,docs/apps/data.md; Ledger smoke,2026-11-30
+F-008,feature,Per-node permissions (grant),Auth & security,P0,partial,yes,open,,,,grant() is stored but never checked: see bug B-002.,stdjac/impl/graph.impl.jac:183,2026-11-30
+F-009,feature,Free-form JSON across endpoints and in nodes,Language,P1,missing,no,private,,73,,"No JSON value type: free-form JSON cannot cross an endpoint, and a node with an any field cannot be kept.",,2026-11-30
+F-010,feature,"HTTP endpoints (:pub, :prot, deployment key)",HTTP & transport,P0,supported,no,open,,,,POST /__jac/call and /__jac/spawn; signed-in and key-only endpoints.,docs/apps/server.md,2026-11-30
+F-011,feature,REST routes: GET and POST,HTTP & transport,P1,supported,no,open,,,,@restspec serves GET and POST routes.,docs/apps/server.md,2026-11-30
+F-012,feature,"REST routes: PUT, PATCH, DELETE",HTTP & transport,P1,in-progress,no,open,MusabMahmoodh,40,69,Only GET and POST are served today.,,2026-11-30
+F-013,feature,REST route parameters (query and JSON body),HTTP & transport,P0,in-progress,yes,open,MusabMahmoodh,41,71,"A route's function takes no parameters in 0.5.6, so no route can read a request.",,2026-11-30
+F-014,feature,REST path parameters ({name}),HTTP & transport,P1,in-progress,no,open,MusabMahmoodh,,78,A segment of a route's path written {name} is that parameter.,,2026-11-30
+F-015,feature,Read request headers; set reply status and headers,HTTP & transport,P0,missing,yes,both,,44,,"An endpoint cannot read the request or set its status and headers: no cookies, cache headers or custom 429s.",,2026-11-30
+F-016,feature,Typed errors with HTTP status codes,HTTP & transport,P1,missing,no,both,,44,,"A raised exception answers a bare 500 '<fn> failed', so refusals travel as ok:false inside a 200.",Ledger finding raised-error-is-a-bare-500,2026-11-30
+F-017,feature,WebSockets and server push,HTTP & transport,P1,missing,no,both,marsninja,,,"The transport contract is one request in, one response out; push needs the compiler and @jac/runtime/core.",abstractions/transport/contract.jac,2026-11-30
+F-018,feature,Rate limits (@limit),HTTP & transport,P1,partial,no,open,,,,Works per instance (memory_limits); there is no plugin that shares counts across instances.,abstractions/limits,2026-11-30
+F-019,feature,Client address behind a gateway,HTTP & transport,P2,supported,no,open,,,,JAC_TRANSPORT_CLIENT_HEADER names the header that carries it.,docs/apps/server.md,2026-11-30
+F-020,feature,Username and password accounts,Auth & security,P0,supported,no,open,,,,"The accounts plugin: sessions, hashing, attempt limits.",docs/apps/plugins.md,2026-11-30
+F-021,feature,Sign in with GitHub and Google,Auth & security,P1,supported,no,open,,,,OAuth through SSO_GITHUB_* and SSO_GOOGLE_* client IDs and secrets.,docs/apps/server.md,2026-11-30
+F-022,feature,Address checks and password resets by mail,Auth & security,P2,supported,no,open,,,,Mailed links when the app sends mail.,docs/apps/plugins.md,2026-11-30
+F-023,feature,Configurable sign-up / sign-in attempt limits,Auth & security,P2,missing,no,open,,,,Fixed at 10 sign-ups per 15 minutes per client address; a load test cannot create its users.,Ledger finding auth-attempt-limits-not-configurable,2026-11-30
+F-024,feature,"Roles (admin, staff, user)",Auth & security,P1,partial,no,open,,,,Admin calls use the deployment key; there are no per-user roles.,docs/apps/server.md,2026-11-30
+F-025,feature,LLM calls (by llm) with Anthropic and OpenAI-compatible models,AI & LLM,P0,supported,no,open,,,,"Tools, agents, streaming answers; OpenAI-compatible APIs (Groq, OpenRouter, Ollama, vLLM).",docs/language/by-and-sem.md,2026-11-30
+F-026,feature,Images and PDFs as LLM input,AI & LLM,P1,in-progress,no,open,MalithaPrabhashana,,79,by llm(media=...).,,2026-11-30
+F-027,feature,by llm() on methods,AI & LLM,P2,missing,no,private,,43,,E5090: an agent whose model call closes over its object's state must be restructured.,,2026-11-30
+F-028,feature,Embeddings and retrieval (RAG),AI & LLM,P2,missing,no,open,,,,No embedding call or vector index in the llm abstraction.,abstractions/llm/contract.jac,2026-11-30
+F-029,feature,Background jobs (@job),Jobs & schedule,P1,supported,no,open,,,,process_jobs runs jobs in the server's process.,abstractions/jobs,2026-11-30
+F-030,feature,Interval schedules (@schedule),Jobs & schedule,P1,supported,no,open,,,,@schedule(interval=...).,docs/apps/server.md,2026-11-30
+F-031,feature,Cron schedules,Jobs & schedule,P1,in-progress,no,open,MusabMahmoodh,42,76,Run at the minutes a cron expression names.,,2026-11-30
+F-032,feature,A schedule runs once across instances,Jobs & schedule,P1,missing,no,open,,85,,"Every instance runs every @schedule: with N instances, a nightly job runs N times.",Ledger finding schedule-runs-on-every-instance,2026-11-30
+F-033,feature,Local files,Files & mail,P1,supported,no,open,,,,local_files plugin.,abstractions/files,2026-11-30
+F-034,feature,"Object storage (S3, R2, GCS)",Files & mail,P1,missing,no,open,,85,,No files plugin for a bucket; planned under places.,,2026-11-30
+F-035,feature,Mail over SMTP,Files & mail,P2,supported,no,open,,,,smtp plugin.,abstractions/mail,2026-11-30
+F-036,feature,"Pages: React, Preact, Solid, DOM",UI & pages,P0,supported,no,open,,,,"Browser spaces, bundled with Vite.",docs/apps/pages.md,2026-11-30
+F-037,feature,Native UI rendering with Rune,UI & pages,P2,in-progress,no,both,chess10kp,89,92,"Epic plus a proof of linking, rendering and callbacks.",,2026-11-30
+F-038,feature,"Phone apps (iOS, Android)",Mobile & desktop,P1,supported,no,open,,,,"Hermes spaces, React Native through @jac/mobui, bundled by Expo.",docs/apps/hosts.md,2026-11-30
+F-039,feature,Desktop apps,Mobile & desktop,P2,supported,no,open,,,,"A browser space run in a window of its own, with local users.",docs/apps/hosts.md,2026-11-30
+F-040,feature,Hosting with neojac launch,Deploy & hosting,P0,supported,no,private,,,,"launch.neojac.dev: scales to zero, secrets, logs, domains.",docs/toolchain/launch.md,2026-11-30
+F-041,feature,"Places: Supabase, AWS, Google Cloud, Azure",Deploy & hosting,P1,missing,no,open,,85,,"A place is a directory with [provides]; none exists for a cloud yet. No assignee, no PR.",,2026-11-30
+F-042,feature,Cross-compile to six platforms,Deploy & hosting,P1,supported,no,private,,,,"macOS, Linux (x86-64, arm64), Windows, wasm32-wasi; no other toolchain needed.",docs/toolchain/build.md,2026-11-30
+F-043,feature,"Metrics and tracing (OpenTelemetry, Prometheus)",Observability,P1,missing,no,open,,,,Nothing in the docs or abstractions exports metrics or traces.,docs/,2026-11-30
+F-044,feature,Logs on hosted apps,Observability,P1,supported,no,private,,,,neojac launch logs.,docs/toolchain/launch.md,2026-11-30
+F-045,feature,Debug line info for profilers,Observability,P2,missing,no,private,,110,,No way to build with line info: profilers cannot map samples to Jac source.,,2026-11-30
+F-046,feature,Language server (LSP),Tooling,P1,supported,no,private,,,,neojac lsp.,docs/toolchain/lsp.md,2026-11-30
+F-047,feature,"Formatter, linter, test runner",Tooling,P1,supported,no,private,,,,"neojac fmt, lint, test.",docs/toolchain,2026-11-30
+F-048,feature,Source-level debugger,Tooling,P2,partial,no,private,,,,A test runner can be run under lldb or gdb; there is no Jac-aware debugger.,docs/toolchain/test.md,2026-11-30
+F-049,feature,Schema migrations for stored nodes,Data & store,P1,unknown,no,tbd,,,,Not described in the docs: what happens to stored nodes when a node's fields change needs checking.,,2026-11-30
+F-050,feature,Backups and restore,Data & store,P1,unknown,no,tbd,,,,Not described in the docs for served apps.,,2026-11-30
+U-001,unsupported,"Realtime apps (WebSockets, push, live updates)",HTTP & transport,P1,missing,no,both,marsninja,,,"Chat, multiplayer, live dashboards and collaboration need a socket or server push.",,2026-11-30
+U-002,unsupported,Game development engine,Ecosystem,P3,partial,no,open,,,,"Games can be written against raylib through C interop (examples/raylib_shooter); there is no engine, scene graph, physics or asset pipeline.",examples/raylib_shooter,2026-11-30
+U-003,unsupported,"Managed databases (Postgres, MySQL, MongoDB, Redis)",Data & store,P0,missing,no,open,,45,,Only the SQLite store ships. Tracked as F-002.,,2026-11-30
+U-004,unsupported,"Deploying to AWS, Google Cloud, Azure, Supabase",Deploy & hosting,P1,missing,no,open,,85,,Only neojac launch and self-hosting a binary today.,,2026-11-30
+U-005,unsupported,Kubernetes and KEDA autoscaling,Deploy & hosting,P2,missing,no,open,,,,No manifests or scaler; neojac launch scales apps itself.,,2026-11-30
+U-006,unsupported,"Message brokers and pub/sub (Kafka, RabbitMQ, NATS)",Jobs & schedule,P2,missing,no,open,,,,Jobs run in-process; no shared queue across instances.,abstractions/jobs,2026-11-30
+U-007,unsupported,GraphQL and gRPC servers,HTTP & transport,P3,missing,no,open,,,,Endpoints are JSON calls and REST routes.,docs/apps/server.md,2026-11-30
+U-008,unsupported,"Observability stack (metrics, traces, dashboards)",Observability,P1,missing,no,open,,,,"Only logs, through neojac launch.",,2026-11-30
+U-009,unsupported,Vector search and RAG,AI & LLM,P2,missing,no,open,,,,No embeddings or vector store abstraction.,,2026-11-30
+U-010,unsupported,Multi-region and replication,Deploy & hosting,P3,missing,no,open,,,,One store per app.,,2026-11-30
+U-011,unsupported,Embedded and microcontrollers,Language,P3,missing,no,private,,,,"Targets are macOS, Linux, Windows and wasm32-wasi only.",docs/toolchain/build.md,2026-11-30
+U-012,unsupported,Server-side rendering and SEO pages,UI & pages,P2,unknown,no,tbd,,,,Pages are client bundles; SSR is not described in the docs.,docs/apps/pages.md,2026-11-30
+B-001,bug,One read of N nodes slows every later call until restart,Graph runtime,P0,open,yes,open,,75,,"/ping 0.4 → 110 ms after one read of 20,000 nodes; Ledger /health 0.5 → 59 ms. Narrows #75.",Ledger finding one-scan-slows-every-later-call,2026-11-30
+B-002,bug,"grant(n, NO_ACCESS) is recorded but never enforced",Auth & security,P0,open,yes,open,,,,Another user read and overwrote a NO_ACCESS node by its id through jobj().,stdjac/impl/graph.impl.jac:183; Ledger finding grant-is-recorded-but-never-enforced,2026-11-30
+B-003,bug,A timezone-aware datetime on a stored node breaks every call until restart,Data & store,P0,open,yes,tbd,,74,,"Once refused, every call of every endpoint for every user fails.",,2026-11-30
+B-004,bug,str | None cannot hold None across endpoints and storage,Language,P1,open,yes,tbd,,72,,"A native endpoint refuses null, a page cannot decode it, a stored node with it cannot be read after restart.",,2026-11-30
+B-005,bug,by llm() result of T | None has no null in its schema,AI & LLM,P2,open,no,tbd,,64,,The model cannot answer None.,,2026-11-30
+B-006,bug,Non-JSON tool-call arguments crash by llm() with JSONDecodeError,AI & LLM,P2,open,no,open,,65,,Should raise ByError.,,2026-11-30
+B-007,bug,isinstance does not narrow any for connects and edge refs,Language,P2,open,no,private,,,,E1096 / E1178 inside an isinstance branch; the documented jobj pattern fails to compile.,Ledger finding isinstance-does-not-narrow-any-for-connect,2026-11-30
+B-008,bug,No-comment lint rule leaves no place for WORKAROUND markers,Tooling,P3,open,no,private,,,,"W3050 rejects comments, so workaround markers go into notes/ instead.",Ledger finding no-comments-rule-vs-workaround-markers,2026-11-30
+B-009,bug,Helper scripts in a project fail the build with E2201,Tooling,P3,open,no,private,,,,The error does not mention [project] exclude.,Ledger finding helper-scripts-are-project-modules,2026-11-30
+B-010,bug,raise + except builds a traceback list on every raise,Performance,P2,open,no,private,,107,,4× slower than jaclang.,,2026-11-30
+B-011,bug,"f-strings, str(int), split/join and slices are 2–7× slower than jaclang",Performance,P2,open,no,private,,106,,,,2026-11-30
+B-012,bug,s[i] on a non-ASCII str is linear in i,Performance,P2,open,no,private,,105,,"Slower than CPython from 1,000 characters.",,2026-11-30
+B-013,bug,enumerate() and zip() allocate a tuple per item,Performance,P2,open,no,private,,104,,They go through the generic iterator protocol.,,2026-11-30
+B-014,bug,list[int].sort() is 3× slower than CPython,Performance,P2,open,no,private,,103,,Compares through rt_cmp2; sorted(key=) 2.2× slower.,,2026-11-30
+B-015,bug,"dict/set get, set and in are generic runtime calls",Performance,P2,open,no,private,,102,,Also for int keys.,,2026-11-30
+B-016,bug,"list.append, list.pop and comprehension appends are out-of-line calls",Performance,P2,open,no,private,,101,,,,2026-11-30
+B-017,bug,print() makes one write(2) per call,Performance,P2,open,no,private,,112,,5× slower than CPython when stdout is a file or pipe.,,2026-11-30
+B-018,bug,Iterating a generator costs 2× jaclang,Performance,P3,open,no,private,,111,,,,2026-11-30
+B-019,bug,a // b and a % b with a variable b are out-of-line calls,Performance,P3,open,no,private,,109,,"rt_floordiv, rt_mod.",,2026-11-30
+B-020,bug,math.sqrt goes through libm's errno wrapper,Performance,P3,open,no,private,,113,,"Plus out-of-line _domain_error, isnan and isinf per call.",,2026-11-30
+B-021,bug,A run-time global initializer adds a check to every function,Performance,P3,open,no,private,,99,,1.4× slower than jaclang.,,2026-11-30
+B-022,bug,A two-int object takes about 87 bytes,Memory,P2,open,no,private,,114,,CPython with __slots__: 48.,,2026-11-30
+B-023,bug,Inline retain/release loads flag constants from memory,Memory,P3,open,no,private,,100,,,,2026-11-30
+B-024,bug,Statement-end RC safepoint keeps globals out of registers,Memory,P3,open,no,private,,88,,Even after a C call.,,2026-11-30
+B-025,bug,Loop variables are retained and released every iteration,Memory,P2,open,no,private,,87,,No borrowing.,,2026-11-30
+B-026,bug,xs[i].method() holds the receiver out of line,Memory,P3,open,no,private,,86,,rt_rc_hold and a flush after every call.,,2026-11-30
+B-027,bug,Every free goes through the pending queue,Memory,P2,open,no,private,,81,,About 3× the cost of an inline free.,,2026-11-30
