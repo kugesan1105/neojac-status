@@ -278,7 +278,7 @@ function overviewHtml() {
 
   return `
   <section class="sections">
-    <div class="sec-head"><h2>By section</h2><p class="hint">What is still open in each section, from the docs, GitHub and the apps built on neojac so far. Not a full audit.</p></div>
+    <div class="sec-head"><h2>By section</h2></div>
     <div class="sec-grid">${sections.map(card).join("")}</div>
   </section>
 
