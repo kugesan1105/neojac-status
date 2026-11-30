@@ -26,7 +26,7 @@ const TABS = [
   {
     id: "overview", label: "Overview",
     title: "neojac status",
-    blurb: "What neojac is missing, its bugs and its blockers, section by section. One CSV in the repo is the source; a merged pull request updates this page.",
+    blurb: "",
   },
   {
     id: "production", label: "Production readiness", filter: (i) => i.kind === "feature", group: "area",
@@ -170,7 +170,7 @@ function renderIntro(tab) {
       ? `<h1>Search</h1><p>Everything that matches “${esc(state.q)}”, across all views.</p>`
       : `<h1>${esc(state.f.area)}</h1><p>Everything still open in this section: what is missing, its bugs and its blockers.</p>`)
     : tab.id === "overview"
-      ? `<div class="hero"><div class="hero-text"><h1>${esc(tab.title)}</h1><p>${esc(tab.blurb)}</p></div><div class="hero-art" aria-hidden="true"></div></div>`
+      ? `<div class="hero"><div class="hero-text"><h1>${esc(tab.title)}</h1></div><div class="hero-art" aria-hidden="true"></div></div>`
       : `<h1>${esc(tab.title)}</h1><p>${esc(tab.blurb)}</p>`;
 }
 
