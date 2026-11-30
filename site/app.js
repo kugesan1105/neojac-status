@@ -302,6 +302,7 @@ function render() {
   const tab = TABS.find((t) => t.id === state.tab);
   document.title = tab.id === "overview" ? "neojac status" : `${tab.label} · neojac status`;
   renderTabs();
+  $("#tabs [aria-selected=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   renderIntro(tab);
   const base = tab.id === "overview" ? DATA.items : tabItems(tab);
   renderFilters(tab, base);
@@ -446,6 +447,9 @@ async function main() {
   }
   readHash();
   $("#q").value = state.q;
+  const narrow = matchMedia("(max-width: 680px)");
+  const placeholder = () => { $("#q").placeholder = narrow.matches ? "Search" : "Search features, bugs, issues…"; };
+  placeholder(); narrow.addEventListener("change", placeholder);
   bind();
   footer();
   render();
