@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 export const COLUMNS = [
   "id", "kind", "title", "area", "topic", "priority", "status", "blocker", "fix_in",
-  "owner", "issue", "pr", "summary", "source", "updated",
+  "owner", "issue", "pr", "summary", "source", "found_by", "updated",
 ];
 
 export const ALLOWED = {

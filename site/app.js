@@ -62,7 +62,9 @@ const FILTERS = [
   { key: "priority", label: "Any priority", values: Object.keys(PRIORITY), names: (v) => PRIORITY[v] },
   { key: "status", label: "Any status", names: (v) => STATUS[v]?.label ?? v },
   { key: "fix_in", label: "Fix anywhere", values: Object.keys(FIX_IN), names: (v) => FIX_IN[v].label },
+  { key: "found_by", label: "Found by anyone", multi: true },
 ];
+const foundBy = (i) => (i.found_by || "").split(";").map((x) => x.trim()).filter(Boolean);
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -112,13 +114,13 @@ function stackBar(items) {
 /* ---------- filtering ---------- */
 function matches(i, q) {
   if (!q) return true;
-  const hay = [i.id, i.title, i.area, i.topic, i.summary, i.source, i.owner, i.issue && `#${i.issue}`, i.pr && `#${i.pr}`, STATUS[i.status]?.label]
+  const hay = [i.id, i.title, i.area, i.topic, i.summary, i.source, i.found_by, i.owner, i.issue && `#${i.issue}`, i.pr && `#${i.pr}`, STATUS[i.status]?.label]
     .join(" ").toLowerCase();
   return q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
 }
 function applyFilters(items) {
   return items.filter((i) => matches(i, state.q)
-    && Object.entries(state.f).every(([k, v]) => !v || i[k] === v)
+    && Object.entries(state.f).every(([k, v]) => !v || (k === "found_by" ? foundBy(i).includes(v) : i[k] === v))
     && (!state.blockersOnly || i.blocker === "yes"));
 }
 const tabItems = (tab) => DATA.items.filter(tab.filter ?? (() => true));
@@ -179,8 +181,9 @@ function renderFilters(tab, base) {
   if (tab.id === "overview" && !state.q && !state.f.area) { el.hidden = true; return; }
   el.hidden = false;
   const opts = (f) => {
-    const values = f.values ?? (f.key === "area" ? DATA.areas : STATUS_ORDER);
-    const present = new Set(base.map((i) => i[f.key]));
+    const values = f.values ?? (f.key === "area" ? DATA.areas
+      : f.multi ? [...new Set(DATA.items.flatMap(foundBy))].sort() : STATUS_ORDER);
+    const present = new Set(f.multi ? base.flatMap(foundBy) : base.map((i) => i[f.key]));
     return values.filter((v) => present.has(v) || state.f[f.key] === v)
       .map((v) => `<option value="${esc(v)}"${state.f[f.key] === v ? " selected" : ""}>${esc(f.names ? f.names(v) : v)}</option>`).join("");
   };
@@ -338,6 +341,10 @@ function renderDrawer() {
         <dt>Fix belongs in</dt><dd>${esc(FIX_IN[i.fix_in]?.label ?? i.fix_in)} <span style="color:var(--faint)">· ${esc(FIX_IN[i.fix_in]?.tip ?? "")}</span></dd>
         <dt>Owner</dt><dd>${i.owner ? `${avatar(i.owner)}<a class="ref" href="https://github.com/${encodeURIComponent(i.owner)}" target="_blank" rel="noopener">@${esc(i.owner)}</a>` : `<span style="color:var(--faint)">Nobody yet</span>`}</dd>
         <dt>GitHub</dt><dd>${refs(i) || `<span style="color:var(--faint)">No issue or PR</span>`}</dd>
+        <dt>Found by</dt><dd>${foundBy(i).map((w) => {
+          const url = DATA.config.found_by?.[w];
+          return url ? `<a class="ref" href="${esc(url)}" target="_blank" rel="noopener">${esc(w)}</a>` : `<span class="tag">${esc(w)}</span>`;
+        }).join("") || "—"}</dd>
         <dt>Source</dt><dd>${sourceHtml}</dd>
         <dt>Updated</dt><dd><code>${esc(i.updated || "—")}</code></dd>
       </dl>

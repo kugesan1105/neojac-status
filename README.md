@@ -36,6 +36,7 @@ The page shows only what still needs work: rows marked `supported` or `fixed` st
 | `issue`, `pr` | A number in jaseci-labs/neojac, or a full `https://` link |
 | `summary` | One or two sentences: what happens, what it costs |
 | `source` | Where the evidence is: a doc path, `file:line`, a test |
+| `found_by` | Who or what found it, e.g. `GitHub issues`, `Ledger app`, `isso port`. Several are separated by `; `. A name with a link in `config.json`'s `found_by` map links to it, and the page's "Found by" filter lists every name |
 | `updated` | `YYYY-MM-DD` |
 
 ## Working on it

@@ -1,5 +1,11 @@
 {
   "title": "neojac status",
   "tracker_repo": "kugesan1105/neojac-status",
-  "issues_repo": "jaseci-labs/neojac"
+  "issues_repo": "jaseci-labs/neojac",
+  "found_by": {
+    "GitHub issues": "https://github.com/jaseci-labs/neojac/issues",
+    "Docs review": "https://github.com/jaseci-labs/neojac/tree/main/docs",
+    "Ledger app": "",
+    "isso port": "https://github.com/jaseci-labs/jacify-lab/pull/2"
+  }
 }

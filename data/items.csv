@@ -1,85 +1,95 @@
-id,kind,title,area,topic,priority,status,blocker,fix_in,owner,issue,pr,summary,source,updated
-F-001,feature,SQLite store,Database,Stores,P1,supported,no,open,,,,The sqlite plugin keeps the graph in one file; several instances can share it.,docs/apps/plugins.md,2026-11-30
-F-003,feature,Several instances on one store,Scale,Multiple instances,P0,supported,no,open,,,,"Optimistic versions; a conflicting call reruns up to 4 times, then answers 409. Ledger: 2 instances, 40 of 80 transfers ok, 4×409, zero drift.",Ledger load/race2.py,2026-11-30
-F-004,feature,Crash safety: each call writes all or nothing,Database,Durability,P0,supported,no,open,,,,"Ledger under kill -9 every 8–15 s: 4,625 transfers, 0 balance mismatches, 0 drift.",Ledger chaos/kill9.py,2026-11-30
-F-005,feature,Consistent reads in the sqlite store,Database,Reads,P2,in-progress,no,open,MusabMahmoodh,,70,What since and rows give is read at one moment.,,2026-11-30
-F-006,feature,Call latency independent of graph size,Database,Performance,P0,missing,no,open,,75,,"Each call re-serialises every node any earlier call reached, so the cost grows with what was ever read. Tracked as bug B-001.",stdjac/impl/graph.impl.jac:913; Ledger finding one-scan-slows-every-later-call,2026-11-30
-F-007,feature,Per-user data isolation (root per caller),Auth & security,Access control,P0,supported,no,open,,,,Each caller has its own root; anonymous calls to :prot endpoints answer 401.,docs/apps/data.md; Ledger smoke,2026-11-30
-F-008,feature,Per-node permissions (grant),Auth & security,Access control,P0,partial,yes,open,,,,grant() is stored but never checked: see bug B-002.,stdjac/impl/graph.impl.jac:183,2026-11-30
-F-009,feature,Free-form JSON across endpoints and in nodes,Language,Types,P1,missing,no,private,,73,,"No JSON value type: free-form JSON cannot cross an endpoint, and a node with an any field cannot be kept.",,2026-11-30
-F-010,feature,"HTTP endpoints (:pub, :prot, deployment key)",Server & HTTP,Endpoints,P0,supported,no,open,,,,POST /__jac/call and /__jac/spawn; signed-in and key-only endpoints.,docs/apps/server.md,2026-11-30
-F-011,feature,REST routes: GET and POST,Server & HTTP,restspec,P1,supported,no,open,,,,@restspec serves GET and POST routes.,docs/apps/server.md,2026-11-30
-B-031,bug,"@restspec serves only GET and POST: no PUT, PATCH or DELETE",Server & HTTP,restspec,P1,in-progress,no,open,MusabMahmoodh,40,69,Only GET and POST are served today.,,2026-11-30
-B-028,bug,@restspec routes cannot take parameters from the query or a JSON body,Server & HTTP,restspec,P0,in-progress,yes,open,MusabMahmoodh,41,71,"A route's function takes no parameters in 0.5.6, so no route can read a request.",,2026-11-30
-B-032,bug,@restspec has no path parameters ({name}),Server & HTTP,restspec,P1,in-progress,no,open,MusabMahmoodh,,78,A segment of a route's path written {name} is that parameter.,,2026-11-30
-B-029,bug,An endpoint cannot read request headers or set its reply's status and headers,Server & HTTP,Requests & replies,P0,open,yes,both,,44,,"An endpoint cannot read the request or set its status and headers: no cookies, cache headers or custom 429s.",,2026-11-30
-B-030,bug,"A raised error is always a bare 500, never a typed HTTP status",Server & HTTP,Requests & replies,P1,open,no,both,,44,,"A raised exception answers a bare 500 '<fn> failed', so refusals travel as ok:false inside a 200.",Ledger finding raised-error-is-a-bare-500,2026-11-30
-B-033,bug,"@limit counts per instance, so N instances allow N times the limit",Server & HTTP,Rate limits,P1,open,no,open,,,,Works per instance (memory_limits); there is no plugin that shares counts across instances.,abstractions/limits,2026-11-30
-F-019,feature,Client address behind a gateway,Server & HTTP,Requests & replies,P2,supported,no,open,,,,JAC_TRANSPORT_CLIENT_HEADER names the header that carries it.,docs/apps/server.md,2026-11-30
-F-020,feature,Username and password accounts,Auth & security,Accounts,P0,supported,no,open,,,,"The accounts plugin: sessions, hashing, attempt limits.",docs/apps/plugins.md,2026-11-30
-F-021,feature,Sign in with GitHub and Google,Auth & security,Accounts,P1,supported,no,open,,,,OAuth through SSO_GITHUB_* and SSO_GOOGLE_* client IDs and secrets.,docs/apps/server.md,2026-11-30
-F-022,feature,Address checks and password resets by mail,Auth & security,Accounts,P2,supported,no,open,,,,Mailed links when the app sends mail.,docs/apps/plugins.md,2026-11-30
-F-023,feature,Configurable sign-up / sign-in attempt limits,Auth & security,Accounts,P2,missing,no,open,,,,Fixed at 10 sign-ups per 15 minutes per client address; a load test cannot create its users.,Ledger finding auth-attempt-limits-not-configurable,2026-11-30
-F-024,feature,"Roles (admin, staff, user)",Auth & security,Access control,P1,partial,no,open,,,,Admin calls use the deployment key; there are no per-user roles.,docs/apps/server.md,2026-11-30
-F-025,feature,LLM calls (by llm) with Anthropic and OpenAI-compatible models,by llm,Models,P0,supported,no,open,,,,"Tools, agents, streaming answers; OpenAI-compatible APIs (Groq, OpenRouter, Ollama, vLLM).",docs/language/by-and-sem.md,2026-11-30
-F-026,feature,Images and PDFs as LLM input,by llm,Input,P1,in-progress,no,open,MalithaPrabhashana,,79,by llm(media=...).,,2026-11-30
-F-027,feature,by llm() on methods,by llm,Language support,P2,missing,no,private,,43,,E5090: an agent whose model call closes over its object's state must be restructured.,,2026-11-30
-F-029,feature,Background jobs (@job),Jobs & schedule,Jobs,P1,supported,no,open,,,,process_jobs runs jobs in the server's process.,abstractions/jobs,2026-11-30
-F-030,feature,Interval schedules (@schedule),Jobs & schedule,Schedules,P1,supported,no,open,,,,@schedule(interval=...).,docs/apps/server.md,2026-11-30
-F-031,feature,Cron schedules,Jobs & schedule,Schedules,P1,in-progress,no,open,MusabMahmoodh,42,76,Run at the minutes a cron expression names.,,2026-11-30
-F-032,feature,A schedule runs once across instances,Scale,Multiple instances,P1,missing,no,open,,85,,"Every instance runs every @schedule: with N instances, a nightly job runs N times.",Ledger finding schedule-runs-on-every-instance,2026-11-30
-F-033,feature,Local files,Files & mail,Files,P1,supported,no,open,,,,local_files plugin.,abstractions/files,2026-11-30
-F-034,feature,"Object storage (S3, R2, GCS)",Files & mail,Files,P1,missing,no,open,,85,,No files plugin for a bucket; planned under places.,,2026-11-30
-F-035,feature,Mail over SMTP,Files & mail,Mail,P2,supported,no,open,,,,smtp plugin.,abstractions/mail,2026-11-30
-F-036,feature,"Pages: React, Preact, Solid, DOM",UI & pages,Web,P0,supported,no,open,,,,"Browser spaces, bundled with Vite.",docs/apps/pages.md,2026-11-30
-F-037,feature,Native UI rendering with Rune,UI & pages,Native UI,P2,in-progress,no,both,chess10kp,89,92,"Epic plus a proof of linking, rendering and callbacks.",,2026-11-30
-F-038,feature,"Phone apps (iOS, Android)",Mobile & desktop,Phone,P1,supported,no,open,,,,"Hermes spaces, React Native through @jac/mobui, bundled by Expo.",docs/apps/hosts.md,2026-11-30
-F-039,feature,Desktop apps,Mobile & desktop,Desktop,P2,supported,no,open,,,,"A browser space run in a window of its own, with local users.",docs/apps/hosts.md,2026-11-30
-F-040,feature,Hosting with neojac launch,Deploy & hosting,neojac launch,P0,supported,no,private,,,,"launch.neojac.dev: scales to zero, secrets, logs, domains.",docs/toolchain/launch.md,2026-11-30
-F-042,feature,Cross-compile to six platforms,Deploy & hosting,Build targets,P1,supported,no,private,,,,"macOS, Linux (x86-64, arm64), Windows, wasm32-wasi; no other toolchain needed.",docs/toolchain/build.md,2026-11-30
-F-044,feature,Logs on hosted apps,Observability,Logs,P1,supported,no,private,,,,neojac launch logs.,docs/toolchain/launch.md,2026-11-30
-F-045,feature,Debug line info for profilers,Observability,Profiling,P2,missing,no,private,,110,,No way to build with line info: profilers cannot map samples to Jac source.,,2026-11-30
-F-046,feature,Language server (LSP),Tooling,Editor,P1,supported,no,private,,,,neojac lsp.,docs/toolchain/lsp.md,2026-11-30
-F-047,feature,"Formatter, linter, test runner",Tooling,CLI,P1,supported,no,private,,,,"neojac fmt, lint, test.",docs/toolchain,2026-11-30
-F-048,feature,Source-level debugger,Tooling,Debugging,P2,partial,no,private,,,,A test runner can be run under lldb or gdb; there is no Jac-aware debugger.,docs/toolchain/test.md,2026-11-30
-F-049,feature,Schema migrations for stored nodes,Database,Schema changes,P1,unknown,no,tbd,,,,Not described in the docs: what happens to stored nodes when a node's fields change needs checking.,,2026-11-30
-F-050,feature,Backups and restore,Database,Durability,P1,unknown,no,tbd,,,,Not described in the docs for served apps.,,2026-11-30
-U-001,unsupported,"Realtime apps (WebSockets, push, live updates)",Server & HTTP,Realtime,P1,missing,no,both,marsninja,,,"Chat, multiplayer, live dashboards and collaboration need a socket or server push.",,2026-11-30
-U-002,unsupported,Game development engine,Ecosystem,Games,P3,partial,no,open,,,,"Games can be written against raylib through C interop (examples/raylib_shooter); there is no engine, scene graph, physics or asset pipeline.",examples/raylib_shooter,2026-11-30
-U-003,unsupported,"Managed databases (Postgres, MySQL, MongoDB, Redis)",Database,Stores,P0,missing,yes,open,,45,,"Only SQLite ships, so an app cannot keep its data in Postgres, MySQL, MongoDB, Redis or a managed database.",,2026-11-30
-U-004,unsupported,"Deploying to AWS, Google Cloud, Azure, Supabase",Deploy & hosting,Places,P1,missing,no,open,,85,,Only neojac launch and self-hosting a binary today.,,2026-11-30
-U-005,unsupported,Kubernetes and KEDA autoscaling,Scale,Autoscaling,P2,missing,no,open,,,,No manifests or scaler; neojac launch scales apps itself.,,2026-11-30
-U-006,unsupported,"Message brokers and pub/sub (Kafka, RabbitMQ, NATS)",Scale,Queues,P2,missing,no,open,,,,Jobs run in-process; no shared queue across instances.,abstractions/jobs,2026-11-30
-U-007,unsupported,GraphQL and gRPC servers,Server & HTTP,Protocols,P3,missing,no,open,,,,Endpoints are JSON calls and REST routes.,docs/apps/server.md,2026-11-30
-U-008,unsupported,"Observability stack (metrics, traces, dashboards)",Observability,Metrics & traces,P1,missing,no,open,,,,"Only logs, through neojac launch.",,2026-11-30
-U-009,unsupported,Vector search and RAG,by llm,Retrieval,P2,missing,no,open,,,,No embeddings or vector store abstraction.,,2026-11-30
-U-010,unsupported,Multi-region and replication,Scale,Regions,P3,missing,no,open,,,,One store per app.,,2026-11-30
-U-011,unsupported,Embedded and microcontrollers,Language,Targets,P3,missing,no,private,,,,"Targets are macOS, Linux, Windows and wasm32-wasi only.",docs/toolchain/build.md,2026-11-30
-U-012,unsupported,Server-side rendering and SEO pages,UI & pages,Web,P2,unknown,no,tbd,,,,Pages are client bundles; SSR is not described in the docs.,docs/apps/pages.md,2026-11-30
-B-001,bug,One read of N nodes slows every later call until restart,Database,Performance,P0,open,yes,open,,75,,"/ping 0.4 → 110 ms after one read of 20,000 nodes; Ledger /health 0.5 → 59 ms. Narrows #75.",Ledger finding one-scan-slows-every-later-call,2026-11-30
-B-002,bug,"grant(n, NO_ACCESS) is recorded but never enforced",Auth & security,Access control,P0,open,yes,open,,,,Another user read and overwrote a NO_ACCESS node by its id through jobj().,stdjac/impl/graph.impl.jac:183; Ledger finding grant-is-recorded-but-never-enforced,2026-11-30
-B-003,bug,A timezone-aware datetime on a stored node breaks every call until restart,Database,Stored values,P0,open,yes,tbd,,74,,"Once refused, every call of every endpoint for every user fails.",,2026-11-30
-B-004,bug,str | None cannot hold None across endpoints and storage,Language,Types,P1,open,yes,tbd,,72,,"A native endpoint refuses null, a page cannot decode it, a stored node with it cannot be read after restart.",,2026-11-30
-B-005,bug,by llm() result of T | None has no null in its schema,by llm,Schemas,P2,open,no,tbd,,64,,The model cannot answer None.,,2026-11-30
-B-006,bug,Non-JSON tool-call arguments crash by llm() with JSONDecodeError,by llm,Tools,P2,open,no,open,,65,,Should raise ByError.,,2026-11-30
-B-007,bug,isinstance does not narrow any for connects and edge refs,Language,Type checker,P2,open,no,private,,,,E1096 / E1178 inside an isinstance branch; the documented jobj pattern fails to compile.,Ledger finding isinstance-does-not-narrow-any-for-connect,2026-11-30
-B-008,bug,No-comment lint rule leaves no place for WORKAROUND markers,Tooling,Lint,P3,open,no,private,,,,"W3050 rejects comments, so workaround markers go into notes/ instead.",Ledger finding no-comments-rule-vs-workaround-markers,2026-11-30
-B-009,bug,Helper scripts in a project fail the build with E2201,Tooling,Projects,P3,open,no,private,,,,The error does not mention [project] exclude.,Ledger finding helper-scripts-are-project-modules,2026-11-30
-B-010,bug,raise + except builds a traceback list on every raise,Runtime performance,Exceptions,P2,open,no,private,,107,,4× slower than jaclang.,,2026-11-30
-B-011,bug,"f-strings, str(int), split/join and slices are 2–7× slower than jaclang",Runtime performance,Strings,P2,open,no,private,,106,,,,2026-11-30
-B-012,bug,s[i] on a non-ASCII str is linear in i,Runtime performance,Strings,P2,open,no,private,,105,,"Slower than CPython from 1,000 characters.",,2026-11-30
-B-013,bug,enumerate() and zip() allocate a tuple per item,Runtime performance,Iteration,P2,open,no,private,,104,,They go through the generic iterator protocol.,,2026-11-30
-B-014,bug,list[int].sort() is 3× slower than CPython,Runtime performance,Collections,P2,open,no,private,,103,,Compares through rt_cmp2; sorted(key=) 2.2× slower.,,2026-11-30
-B-015,bug,"dict/set get, set and in are generic runtime calls",Runtime performance,Collections,P2,open,no,private,,102,,Also for int keys.,,2026-11-30
-B-016,bug,"list.append, list.pop and comprehension appends are out-of-line calls",Runtime performance,Collections,P2,open,no,private,,101,,,,2026-11-30
-B-017,bug,print() makes one write(2) per call,Runtime performance,I/O,P2,open,no,private,,112,,5× slower than CPython when stdout is a file or pipe.,,2026-11-30
-B-018,bug,Iterating a generator costs 2× jaclang,Runtime performance,Iteration,P3,open,no,private,,111,,,,2026-11-30
-B-019,bug,a // b and a % b with a variable b are out-of-line calls,Runtime performance,Arithmetic,P3,open,no,private,,109,,"rt_floordiv, rt_mod.",,2026-11-30
-B-020,bug,math.sqrt goes through libm's errno wrapper,Runtime performance,Arithmetic,P3,open,no,private,,113,,"Plus out-of-line _domain_error, isnan and isinf per call.",,2026-11-30
-B-021,bug,A run-time global initializer adds a check to every function,Runtime performance,Startup & globals,P3,open,no,private,,99,,1.4× slower than jaclang.,,2026-11-30
-B-022,bug,A two-int object takes about 87 bytes,Memory,Object size,P2,open,no,private,,114,,CPython with __slots__: 48.,,2026-11-30
-B-023,bug,Inline retain/release loads flag constants from memory,Memory,Reference counting,P3,open,no,private,,100,,,,2026-11-30
-B-024,bug,Statement-end RC safepoint keeps globals out of registers,Memory,Reference counting,P3,open,no,private,,88,,Even after a C call.,,2026-11-30
-B-025,bug,Loop variables are retained and released every iteration,Memory,Reference counting,P2,open,no,private,,87,,No borrowing.,,2026-11-30
-B-026,bug,xs[i].method() holds the receiver out of line,Memory,Reference counting,P3,open,no,private,,86,,rt_rc_hold and a flush after every call.,,2026-11-30
-B-027,bug,Every free goes through the pending queue,Memory,Freeing,P2,open,no,private,,81,,About 3× the cost of an inline free.,,2026-11-30
+id,kind,title,area,topic,priority,status,blocker,fix_in,owner,issue,pr,summary,source,found_by,updated
+F-001,feature,SQLite store,Database,Stores,P1,supported,no,open,,,,The sqlite plugin keeps the graph in one file; several instances can share it.,docs/apps/plugins.md,Docs review,2026-11-30
+F-003,feature,Several instances on one store,Scale,Multiple instances,P0,supported,no,open,,,,"Optimistic versions; a conflicting call reruns up to 4 times, then answers 409. Ledger: 2 instances, 40 of 80 transfers ok, 4×409, zero drift.",Ledger load/race2.py,Ledger app,2026-11-30
+F-004,feature,Crash safety: each call writes all or nothing,Database,Durability,P0,supported,no,open,,,,"Ledger under kill -9 every 8–15 s: 4,625 transfers, 0 balance mismatches, 0 drift.",Ledger chaos/kill9.py,Ledger app,2026-11-30
+F-005,feature,Consistent reads in the sqlite store,Database,Reads,P2,in-progress,no,open,MusabMahmoodh,,70,What since and rows give is read at one moment.,,Docs review,2026-11-30
+F-006,feature,Call latency independent of graph size,Database,Performance,P0,missing,no,open,,75,,"Each call re-serialises every node any earlier call reached, so the cost grows with what was ever read. Tracked as bug B-001.",stdjac/impl/graph.impl.jac:913; Ledger finding one-scan-slows-every-later-call,GitHub issues; Ledger app,2026-11-30
+F-007,feature,Per-user data isolation (root per caller),Auth & security,Access control,P0,supported,no,open,,,,Each caller has its own root; anonymous calls to :prot endpoints answer 401.,docs/apps/data.md; Ledger smoke,Ledger app,2026-11-30
+F-008,feature,Per-node permissions (grant),Auth & security,Access control,P0,partial,yes,open,,,,grant() is stored but never checked: see bug B-002.,stdjac/impl/graph.impl.jac:183,Docs review,2026-11-30
+F-009,feature,Free-form JSON across endpoints and in nodes,Language,Types,P1,missing,no,private,,73,,"No JSON value type: free-form JSON cannot cross an endpoint, and a node with an any field cannot be kept.",,GitHub issues,2026-11-30
+F-010,feature,"HTTP endpoints (:pub, :prot, deployment key)",Server & HTTP,Endpoints,P0,supported,no,open,,,,POST /__jac/call and /__jac/spawn; signed-in and key-only endpoints.,docs/apps/server.md,Docs review,2026-11-30
+F-011,feature,REST routes: GET and POST,Server & HTTP,restspec,P1,supported,no,open,,,,@restspec serves GET and POST routes.,docs/apps/server.md,Docs review,2026-11-30
+B-031,bug,"@restspec serves only GET and POST: no PUT, PATCH or DELETE",Server & HTTP,restspec,P1,in-progress,no,open,MusabMahmoodh,40,69,Only GET and POST are served today.,,GitHub issues; isso port,2026-11-30
+B-028,bug,@restspec routes cannot take parameters from the query or a JSON body,Server & HTTP,restspec,P0,in-progress,yes,open,MusabMahmoodh,41,71,"A route's function takes no parameters in 0.5.6, so no route can read a request.",,GitHub issues; isso port,2026-11-30
+B-032,bug,@restspec has no path parameters ({name}),Server & HTTP,restspec,P1,in-progress,no,open,MusabMahmoodh,,78,A segment of a route's path written {name} is that parameter.,,Docs review,2026-11-30
+B-029,bug,An endpoint cannot read request headers or set its reply's status and headers,Server & HTTP,Requests & replies,P0,open,yes,both,,44,,"An endpoint cannot read the request or set its status and headers: no cookies, cache headers or custom 429s.",,GitHub issues; isso port,2026-11-30
+B-030,bug,"A raised error is always a bare 500, never a typed HTTP status",Server & HTTP,Requests & replies,P1,open,no,both,,44,,"A raised exception answers a bare 500 '<fn> failed', so refusals travel as ok:false inside a 200.",Ledger finding raised-error-is-a-bare-500,GitHub issues; Ledger app,2026-11-30
+B-033,bug,"@limit counts per instance, so N instances allow N times the limit",Server & HTTP,Rate limits,P1,open,no,open,,,,Works per instance (memory_limits); there is no plugin that shares counts across instances.,abstractions/limits,Docs review,2026-11-30
+F-019,feature,Client address behind a gateway,Server & HTTP,Requests & replies,P2,supported,no,open,,,,JAC_TRANSPORT_CLIENT_HEADER names the header that carries it.,docs/apps/server.md,Docs review,2026-11-30
+F-020,feature,Username and password accounts,Auth & security,Accounts,P0,supported,no,open,,,,"The accounts plugin: sessions, hashing, attempt limits.",docs/apps/plugins.md,Docs review,2026-11-30
+F-021,feature,Sign in with GitHub and Google,Auth & security,Accounts,P1,supported,no,open,,,,OAuth through SSO_GITHUB_* and SSO_GOOGLE_* client IDs and secrets.,docs/apps/server.md,Docs review,2026-11-30
+F-022,feature,Address checks and password resets by mail,Auth & security,Accounts,P2,supported,no,open,,,,Mailed links when the app sends mail.,docs/apps/plugins.md,Docs review,2026-11-30
+F-023,feature,Configurable sign-up / sign-in attempt limits,Auth & security,Accounts,P2,missing,no,open,,,,Fixed at 10 sign-ups per 15 minutes per client address; a load test cannot create its users.,Ledger finding auth-attempt-limits-not-configurable,Ledger app,2026-11-30
+F-024,feature,"Roles (admin, staff, user)",Auth & security,Access control,P1,partial,no,open,,,,Admin calls use the deployment key; there are no per-user roles.,docs/apps/server.md,Docs review,2026-11-30
+F-025,feature,LLM calls (by llm) with Anthropic and OpenAI-compatible models,by llm,Models,P0,supported,no,open,,,,"Tools, agents, streaming answers; OpenAI-compatible APIs (Groq, OpenRouter, Ollama, vLLM).",docs/language/by-and-sem.md,Docs review,2026-11-30
+F-026,feature,Images and PDFs as LLM input,by llm,Input,P1,in-progress,no,open,MalithaPrabhashana,,79,by llm(media=...).,,Docs review,2026-11-30
+F-027,feature,by llm() on methods,by llm,Language support,P2,missing,no,private,,43,,E5090: an agent whose model call closes over its object's state must be restructured.,,GitHub issues,2026-11-30
+F-029,feature,Background jobs (@job),Jobs & schedule,Jobs,P1,supported,no,open,,,,process_jobs runs jobs in the server's process.,abstractions/jobs,Docs review,2026-11-30
+F-030,feature,Interval schedules (@schedule),Jobs & schedule,Schedules,P1,supported,no,open,,,,@schedule(interval=...).,docs/apps/server.md,Docs review,2026-11-30
+F-031,feature,Cron schedules,Jobs & schedule,Schedules,P1,in-progress,no,open,MusabMahmoodh,42,76,Run at the minutes a cron expression names.,,GitHub issues,2026-11-30
+F-032,feature,A schedule runs once across instances,Scale,Multiple instances,P1,missing,no,open,,85,,"Every instance runs every @schedule: with N instances, a nightly job runs N times.",Ledger finding schedule-runs-on-every-instance,GitHub issues; Ledger app,2026-11-30
+F-033,feature,Local files,Files & mail,Files,P1,supported,no,open,,,,local_files plugin.,abstractions/files,Docs review,2026-11-30
+F-034,feature,"Object storage (S3, R2, GCS)",Files & mail,Files,P1,missing,no,open,,85,,No files plugin for a bucket; planned under places.,,GitHub issues,2026-11-30
+F-035,feature,Mail over SMTP,Files & mail,Mail,P2,supported,no,open,,,,smtp plugin.,abstractions/mail,Docs review,2026-11-30
+F-036,feature,"Pages: React, Preact, Solid, DOM",UI & pages,Web,P0,supported,no,open,,,,"Browser spaces, bundled with Vite.",docs/apps/pages.md,Docs review,2026-11-30
+F-037,feature,Native UI rendering with Rune,UI & pages,Native UI,P2,in-progress,no,both,chess10kp,89,92,"Epic plus a proof of linking, rendering and callbacks.",,GitHub issues,2026-11-30
+F-038,feature,"Phone apps (iOS, Android)",Mobile & desktop,Phone,P1,supported,no,open,,,,"Hermes spaces, React Native through @jac/mobui, bundled by Expo.",docs/apps/hosts.md,Docs review,2026-11-30
+F-039,feature,Desktop apps,Mobile & desktop,Desktop,P2,supported,no,open,,,,"A browser space run in a window of its own, with local users.",docs/apps/hosts.md,Docs review,2026-11-30
+F-040,feature,Hosting with neojac launch,Deploy & hosting,neojac launch,P0,supported,no,private,,,,"launch.neojac.dev: scales to zero, secrets, logs, domains.",docs/toolchain/launch.md,Docs review,2026-11-30
+F-042,feature,Cross-compile to six platforms,Deploy & hosting,Build targets,P1,supported,no,private,,,,"macOS, Linux (x86-64, arm64), Windows, wasm32-wasi; no other toolchain needed.",docs/toolchain/build.md,Docs review,2026-11-30
+F-044,feature,Logs on hosted apps,Observability,Logs,P1,supported,no,private,,,,neojac launch logs.,docs/toolchain/launch.md,Docs review,2026-11-30
+F-045,feature,Debug line info for profilers,Observability,Profiling,P2,missing,no,private,,110,,No way to build with line info: profilers cannot map samples to Jac source.,,GitHub issues,2026-11-30
+F-046,feature,Language server (LSP),Tooling,Editor,P1,supported,no,private,,,,neojac lsp.,docs/toolchain/lsp.md,Docs review,2026-11-30
+F-047,feature,"Formatter, linter, test runner",Tooling,CLI,P1,supported,no,private,,,,"neojac fmt, lint, test.",docs/toolchain,Docs review,2026-11-30
+F-048,feature,Source-level debugger,Tooling,Debugging,P2,partial,no,private,,,,A test runner can be run under lldb or gdb; there is no Jac-aware debugger.,docs/toolchain/test.md,Docs review,2026-11-30
+F-049,feature,Schema migrations for stored nodes,Database,Schema changes,P1,unknown,no,tbd,,,,Not described in the docs: what happens to stored nodes when a node's fields change needs checking.,,Docs review,2026-11-30
+F-050,feature,Backups and restore,Database,Durability,P1,unknown,no,tbd,,,,Not described in the docs for served apps.,,Docs review,2026-11-30
+U-001,unsupported,"Realtime apps (WebSockets, push, live updates)",Server & HTTP,Realtime,P1,missing,no,both,marsninja,,,"Chat, multiplayer, live dashboards and collaboration need a socket or server push.",,Docs review,2026-11-30
+U-002,unsupported,Game development engine,Ecosystem,Games,P3,partial,no,open,,,,"Games can be written against raylib through C interop (examples/raylib_shooter); there is no engine, scene graph, physics or asset pipeline.",examples/raylib_shooter,Docs review,2026-11-30
+U-003,unsupported,"Managed databases (Postgres, MySQL, MongoDB, Redis)",Database,Stores,P0,missing,yes,open,,45,,"Only SQLite ships, so an app cannot keep its data in Postgres, MySQL, MongoDB, Redis or a managed database.",,GitHub issues,2026-11-30
+U-004,unsupported,"Deploying to AWS, Google Cloud, Azure, Supabase",Deploy & hosting,Places,P1,missing,no,open,,85,,Only neojac launch and self-hosting a binary today.,,GitHub issues,2026-11-30
+U-005,unsupported,Kubernetes and KEDA autoscaling,Scale,Autoscaling,P2,missing,no,open,,,,No manifests or scaler; neojac launch scales apps itself.,,Docs review,2026-11-30
+U-006,unsupported,"Message brokers and pub/sub (Kafka, RabbitMQ, NATS)",Scale,Queues,P2,missing,no,open,,,,Jobs run in-process; no shared queue across instances.,abstractions/jobs,Docs review,2026-11-30
+U-007,unsupported,GraphQL and gRPC servers,Server & HTTP,Protocols,P3,missing,no,open,,,,Endpoints are JSON calls and REST routes.,docs/apps/server.md,Docs review,2026-11-30
+U-008,unsupported,"Observability stack (metrics, traces, dashboards)",Observability,Metrics & traces,P1,missing,no,open,,,,"Only logs, through neojac launch.",,Docs review,2026-11-30
+U-009,unsupported,Vector search and RAG,by llm,Retrieval,P2,missing,no,open,,,,No embeddings or vector store abstraction.,,Docs review,2026-11-30
+U-010,unsupported,Multi-region and replication,Scale,Regions,P3,missing,no,open,,,,One store per app.,,Docs review,2026-11-30
+U-011,unsupported,Embedded and microcontrollers,Language,Targets,P3,missing,no,private,,,,"Targets are macOS, Linux, Windows and wasm32-wasi only.",docs/toolchain/build.md,Docs review,2026-11-30
+U-012,unsupported,Server-side rendering and SEO pages,UI & pages,Web,P2,unknown,no,tbd,,,,Pages are client bundles; SSR is not described in the docs.,docs/apps/pages.md,Docs review,2026-11-30
+B-001,bug,One read of N nodes slows every later call until restart,Database,Performance,P0,open,yes,open,,75,,"/ping 0.4 → 110 ms after one read of 20,000 nodes; Ledger /health 0.5 → 59 ms. Narrows #75.",Ledger finding one-scan-slows-every-later-call,GitHub issues; Ledger app,2026-11-30
+B-002,bug,"grant(n, NO_ACCESS) is recorded but never enforced",Auth & security,Access control,P0,open,yes,open,,,,Another user read and overwrote a NO_ACCESS node by its id through jobj().,stdjac/impl/graph.impl.jac:183; Ledger finding grant-is-recorded-but-never-enforced,Ledger app,2026-11-30
+B-003,bug,A timezone-aware datetime on a stored node breaks every call until restart,Database,Stored values,P0,open,yes,tbd,,74,,"Once refused, every call of every endpoint for every user fails.",,GitHub issues,2026-11-30
+B-004,bug,str | None cannot hold None across endpoints and storage,Language,Types,P0,open,yes,tbd,,72,,"A native endpoint refuses null, a page cannot decode it, and a stored node holding None cannot be read after a restart, so a whole thread of data becomes unreadable. Only str | None; int | None works.",,GitHub issues; isso port,2026-11-30
+B-005,bug,by llm() result of T | None has no null in its schema,by llm,Schemas,P2,open,no,tbd,,64,,The model cannot answer None.,,GitHub issues,2026-11-30
+B-006,bug,Non-JSON tool-call arguments crash by llm() with JSONDecodeError,by llm,Tools,P2,open,no,open,,65,,Should raise ByError.,,GitHub issues,2026-11-30
+B-007,bug,isinstance does not narrow any for connects and edge refs,Language,Type checker,P2,open,no,private,,,,E1096 / E1178 inside an isinstance branch; the documented jobj pattern fails to compile.,Ledger finding isinstance-does-not-narrow-any-for-connect,Ledger app,2026-11-30
+B-008,bug,No-comment lint rule leaves no place for WORKAROUND markers,Tooling,Lint,P3,open,no,private,,,,"W3050 rejects comments, so workaround markers go into notes/ instead.",Ledger finding no-comments-rule-vs-workaround-markers,Ledger app,2026-11-30
+B-009,bug,Helper scripts in a project fail the build with E2201,Tooling,Projects,P3,open,no,private,,,,The error does not mention [project] exclude.,Ledger finding helper-scripts-are-project-modules,Ledger app,2026-11-30
+B-010,bug,raise + except builds a traceback list on every raise,Runtime performance,Exceptions,P2,open,no,private,,107,,4× slower than jaclang.,,GitHub issues,2026-11-30
+B-011,bug,"f-strings, str(int), split/join and slices are 2–7× slower than jaclang",Runtime performance,Strings,P2,open,no,private,,106,,,,GitHub issues,2026-11-30
+B-012,bug,s[i] on a non-ASCII str is linear in i,Runtime performance,Strings,P2,open,no,private,,105,,"Slower than CPython from 1,000 characters.",,GitHub issues,2026-11-30
+B-013,bug,enumerate() and zip() allocate a tuple per item,Runtime performance,Iteration,P2,open,no,private,,104,,They go through the generic iterator protocol.,,GitHub issues,2026-11-30
+B-014,bug,list[int].sort() is 3× slower than CPython,Runtime performance,Collections,P2,open,no,private,,103,,Compares through rt_cmp2; sorted(key=) 2.2× slower.,,GitHub issues,2026-11-30
+B-015,bug,"dict/set get, set and in are generic runtime calls",Runtime performance,Collections,P2,open,no,private,,102,,Also for int keys.,,GitHub issues,2026-11-30
+B-016,bug,"list.append, list.pop and comprehension appends are out-of-line calls",Runtime performance,Collections,P2,open,no,private,,101,,,,GitHub issues,2026-11-30
+B-017,bug,print() makes one write(2) per call,Runtime performance,I/O,P2,open,no,private,,112,,5× slower than CPython when stdout is a file or pipe.,,GitHub issues,2026-11-30
+B-018,bug,Iterating a generator costs 2× jaclang,Runtime performance,Iteration,P3,open,no,private,,111,,,,GitHub issues,2026-11-30
+B-019,bug,a // b and a % b with a variable b are out-of-line calls,Runtime performance,Arithmetic,P3,open,no,private,,109,,"rt_floordiv, rt_mod.",,GitHub issues,2026-11-30
+B-020,bug,math.sqrt goes through libm's errno wrapper,Runtime performance,Arithmetic,P3,open,no,private,,113,,"Plus out-of-line _domain_error, isnan and isinf per call.",,GitHub issues,2026-11-30
+B-021,bug,A run-time global initializer adds a check to every function,Runtime performance,Startup & globals,P3,open,no,private,,99,,1.4× slower than jaclang.,,GitHub issues,2026-11-30
+B-022,bug,A two-int object takes about 87 bytes,Memory,Object size,P2,open,no,private,,114,,CPython with __slots__: 48.,,GitHub issues,2026-11-30
+B-023,bug,Inline retain/release loads flag constants from memory,Memory,Reference counting,P3,open,no,private,,100,,,,GitHub issues,2026-11-30
+B-024,bug,Statement-end RC safepoint keeps globals out of registers,Memory,Reference counting,P3,open,no,private,,88,,Even after a C call.,,GitHub issues,2026-11-30
+B-025,bug,Loop variables are retained and released every iteration,Memory,Reference counting,P2,open,no,private,,87,,No borrowing.,,GitHub issues,2026-11-30
+B-026,bug,xs[i].method() holds the receiver out of line,Memory,Reference counting,P3,open,no,private,,86,,rt_rc_hold and a flush after every call.,,GitHub issues,2026-11-30
+B-027,bug,Every free goes through the pending queue,Memory,Freeing,P2,open,no,private,,81,,About 3× the cost of an inline free.,,GitHub issues,2026-11-30
+B-034,bug,"neojac port refuses Python's core forms: nested functions, try, decorators, with, super()",Tooling,port,P1,open,no,private,,,,"Each blocks 8 to 15 of isso's 40 Python files; only 5 test files ported (387 of 7,251 lines). Found on 0.4.0; not re-checked on 0.5.6.","jacify-lab PR #2, isso/FINDINGS.md F-006",isso port,2026-11-30
+B-035,bug,neojac port refuses all untyped JavaScript,Tooling,port,P2,open,no,private,,,,"62 of isso's 75 files hit E4005; plain CommonJS (var, require, untyped objects) and Jest test files do not port. Found on 0.4.0; not re-checked on 0.5.6.","jacify-lab PR #2, isso/FINDINGS.md F-007",isso port,2026-11-30
+B-036,bug,__getLocalStorage raises for an item that is not there,UI & pages,Web,P3,open,no,tbd,,,,"On a first visit the page stops with 'expected str, found JsNull' instead of getting None; the docs give no signature. Found on 0.4.0; not re-checked on 0.5.6.","jacify-lab PR #2, isso/FINDINGS.md F-012",isso port,2026-11-30
+B-037,bug,W3055's hint names a command that fails as written,Tooling,Lint,P3,open,no,private,,,,"The hint says `neojac fmt --fix`, which answers 'it needs the files or directories to format'; `neojac fmt --fix .` works. Re-checked on 0.5.6: still there.","jacify-lab PR #2, isso/FINDINGS.md F-014",isso port,2026-11-30
+B-038,bug,"An error in a browser page names minified bundle functions, not the Jac line",Tooling,Debugging,P2,open,no,private,,,,"neojac browse errors shows assets/index-<hash>.js:13:23382, never the .jac file or line, so finding the cause takes guesswork. Found on 0.4.0; not re-checked on 0.5.6.","jacify-lab PR #2, isso/FINDINGS.md F-015",isso port,2026-11-30
+B-039,bug,absorb ignores pyproject.toml though the docs say it reads it,Tooling,absorb,P2,fixed,no,private,,,,Found on 0.4.0. Fixed in 0.5.6: absorb takes a pyproject.toml.,"jacify-lab PR #2, isso/FINDINGS.md F-001",isso port,2026-11-30
+B-040,bug,port writes Jac it then refuses for a .js file that is only a comment,Tooling,port,P2,fixed,no,private,,,,Found on 0.4.0. Fixed in 0.5.6: the file ports.,"jacify-lab PR #2, isso/FINDINGS.md F-002",isso port,2026-11-30
+B-041,bug,absorb with no arguments refuses instead of defaulting a tree name,Tooling,absorb,P3,fixed,no,private,,,,Found on 0.4.0. Fixed in 0.5.6: absorb takes the package.json as it stands.,"jacify-lab PR #2, isso/FINDINGS.md F-004",isso port,2026-11-30
+B-042,bug,@restspec diagnostics point into neojac's runtime and misname PUT,Server & HTTP,restspec,P3,fixed,no,private,,,,"Found on 0.4.0. Fixed in 0.5.6: 'HTTPMethod has no member PUT', and the error points at the user's line.","jacify-lab PR #2, isso/FINDINGS.md F-010",isso port,2026-11-30
+F-051,feature,neojac init: start a project without writing jac.toml by hand,Tooling,Projects,P3,missing,no,private,,,,There is no init command; a repo needs a hand-written jac.toml first. Re-checked on 0.5.6: 'init' is not a neojac command.,"jacify-lab PR #2, isso/FINDINGS.md F-005",isso port,2026-11-30
