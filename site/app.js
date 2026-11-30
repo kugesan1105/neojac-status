@@ -167,7 +167,9 @@ function renderIntro(tab) {
   const searching = tab.id === "overview" && state.q;
   $("#intro").innerHTML = searching
     ? `<h1>Search</h1><p>Everything that matches “${esc(state.q)}”, across all views.</p>`
-    : `<h1>${esc(tab.title)}</h1><p>${esc(tab.blurb)}</p>`;
+    : tab.id === "overview"
+      ? `<div class="banner"><img src="img/banner.webp" width="2400" height="600" alt="neojac status"></div><p>${esc(tab.blurb)}</p>`
+      : `<h1>${esc(tab.title)}</h1><p>${esc(tab.blurb)}</p>`;
 }
 
 function renderFilters(tab, base) {
@@ -239,7 +241,7 @@ function cardsHtml(items) {
     </article>`).join("")}</div>`;
 }
 
-const emptyHtml = () => `<div class="empty"><b>Nothing matches</b>Try another filter, or clear them.</div>`;
+const emptyHtml = () => `<div class="empty"><img class="empty-art" src="img/flame.png" alt="" width="120" height="120" loading="lazy"><b>Nothing matches</b>Try another filter, or clear them.</div>`;
 
 function overviewHtml() {
   const feats = DATA.items.filter((i) => i.kind === "feature");
