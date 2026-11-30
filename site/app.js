@@ -170,7 +170,7 @@ function renderIntro(tab) {
       ? `<h1>Search</h1><p>Everything that matches “${esc(state.q)}”, across all views.</p>`
       : `<h1>${esc(state.f.area)}</h1><p>Everything still open in this section: what is missing, its bugs and its blockers.</p>`)
     : tab.id === "overview"
-      ? `<div class="banner"><img src="img/banner.webp" width="2400" height="600" alt="neojac status"></div><p>${esc(tab.blurb)}</p>`
+      ? `<div class="hero"><div class="hero-text"><h1>${esc(tab.title)}</h1><p>${esc(tab.blurb)}</p></div><div class="hero-art" aria-hidden="true"></div></div>`
       : `<h1>${esc(tab.title)}</h1><p>${esc(tab.blurb)}</p>`;
 }
 
