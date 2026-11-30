@@ -11,7 +11,7 @@ There are two ways to change the page. Use whichever is easier for you.
 A good row:
 
 ```csv
-F-051,feature,Read replicas for the store,Data & store,P2,missing,no,open,,123,,"Reads go to the one store, so read-heavy apps cannot scale out.",docs/apps/data.md,2026-12-01
+F-051,feature,Read replicas for the store,Scale,Multiple instances,P2,missing,no,open,,123,,"Reads go to the one store, so read-heavy apps cannot scale out.",docs/apps/data.md,2026-12-01
 ```
 
 ## 2. Send a sheet

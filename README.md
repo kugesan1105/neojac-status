@@ -13,7 +13,7 @@ Excel, Numbers or Google Sheets. Merging a pull request to `main` redeploys the 
 | Overview | everything: readiness score, readiness by area, blockers, work in flight |
 | Production readiness | `kind` is `feature` |
 | Not supported | `kind` is `unsupported`: the big capabilities people ask about first |
-| Bugs | `kind` is `bug` |
+| Bugs | `kind` is `bug`, grouped by section, then topic |
 | Blockers | `blocker` is `yes` and the item is not supported or fixed |
 | Private compiler | `fix_in` is `private` or `both` and the item is not supported or fixed |
 
@@ -24,7 +24,8 @@ Excel, Numbers or Google Sheets. Merging a pull request to `main` redeploys the 
 | `id` | Unique. `F-` feature, `U-` not supported, `B-` bug, then a number: `F-051` |
 | `kind` | `feature`, `unsupported`, `bug` |
 | `title` | One line |
-| `area` | `Data & store`, `Graph runtime`, `HTTP & transport`, `Auth & security`, `AI & LLM`, `Jobs & schedule`, `Files & mail`, `UI & pages`, `Mobile & desktop`, `Deploy & hosting`, `Observability`, `Language`, `Performance`, `Memory`, `Tooling`, `Ecosystem` |
+| `area` | The section: `Server & HTTP`, `Database`, `Scale`, `Auth & security`, `by llm`, `Jobs & schedule`, `Files & mail`, `UI & pages`, `Mobile & desktop`, `Deploy & hosting`, `Observability`, `Language`, `Runtime performance`, `Memory`, `Tooling`, `Ecosystem` |
+| `topic` | Optional sub-section inside it, free text: `restspec`, `Requests & replies`, `Performance`, `Tools`… Reuse an existing one where it fits |
 | `priority` | `P0` blocks production use · `P1` needed for production · `P2` important · `P3` nice to have |
 | `status` | features: `supported`, `partial`, `in-progress`, `missing`, `unknown` · bugs: `open`, `in-progress`, `fixed` |
 | `blocker` | `yes` or `no` |

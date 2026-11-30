@@ -41,9 +41,9 @@ const TABS = [
     blurb: "The big things people will ask about first. What neojac cannot do yet, and what is partly there.",
   },
   {
-    id: "bugs", label: "Bugs", filter: (i) => i.kind === "bug", group: "priority",
+    id: "bugs", label: "Bugs", filter: (i) => i.kind === "bug", group: "area",
     title: "Bugs",
-    blurb: "Things that work wrongly or slowly, from GitHub issues and from building real apps on neojac.",
+    blurb: "Things that work wrongly or slowly, section by section: server and HTTP, database, scale, by llm, the language and more. From GitHub issues and from building real apps on neojac.",
   },
   {
     id: "blockers", label: "Blockers", hot: true, group: "area",
@@ -60,7 +60,7 @@ const TABS = [
 ];
 
 const FILTERS = [
-  { key: "area", label: "All areas" },
+  { key: "area", label: "All sections" },
   { key: "priority", label: "Any priority", values: Object.keys(PRIORITY), names: (v) => PRIORITY[v] },
   { key: "status", label: "Any status", names: (v) => STATUS[v]?.label ?? v },
   { key: "fix_in", label: "Fix anywhere", values: Object.keys(FIX_IN), names: (v) => FIX_IN[v].label },
@@ -120,7 +120,7 @@ function stackBar(items) {
 /* ---------- filtering ---------- */
 function matches(i, q) {
   if (!q) return true;
-  const hay = [i.id, i.title, i.area, i.summary, i.source, i.owner, i.issue && `#${i.issue}`, i.pr && `#${i.pr}`, STATUS[i.status]?.label]
+  const hay = [i.id, i.title, i.area, i.topic, i.summary, i.source, i.owner, i.issue && `#${i.issue}`, i.pr && `#${i.pr}`, STATUS[i.status]?.label]
     .join(" ").toLowerCase();
   return q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
 }
@@ -205,7 +205,7 @@ function rowHtml(i, showArea) {
       ${i.summary ? `<div class="summary">${esc(i.summary)}</div>` : ""}
     </div>
     <div class="meta">
-      ${showArea ? `<span class="tag">${esc(i.area)}</span>` : ""}
+      ${showArea ? `<span class="tag">${esc(i.area)}${i.topic ? ` · ${esc(i.topic)}` : ""}</span>` : ""}
       ${blockerTag(i)}${fixTag(i)}${refs(i)}${avatar(i.owner)}${prio(i.priority)}
       <svg class="chev" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
     </div>
@@ -221,8 +221,18 @@ function groupedList(items, by) {
     if (!g.length) return "";
     const progress = by === "area" && g.every((i) => i.kind !== "bug")
       ? `${stackBar(g)}<span class="gp">${score(g)}%</span>` : "";
-    return `<section class="group"><div class="group-head"><h3>${esc(name(k))}</h3><span class="n">${g.length}</span>${progress}</div>
-      <div class="card rows">${g.map((i) => rowHtml(i, by !== "area")).join("")}</div></section>`;
+    let body;
+    if (by === "area" && g.some((i) => i.topic)) {
+      const topics = [...new Set(g.map((i) => i.topic || "Other"))];
+      const first = (t) => g.findIndex((i) => (i.topic || "Other") === t);
+      topics.sort((a, b) => first(a) - first(b));
+      body = topics.map((t) => {
+        const tg = g.filter((i) => (i.topic || "Other") === t);
+        return `<div class="subhead"><span>${esc(t)}</span><span class="n">${tg.length}</span></div>${tg.map((i) => rowHtml(i, false)).join("")}`;
+      }).join("");
+    } else body = g.map((i) => rowHtml(i, by !== "area")).join("");
+    return `<section class="group" id="sec-${esc(k.replace(/\W+/g, "-").toLowerCase())}"><div class="group-head"><h3>${esc(name(k))}</h3><span class="n">${g.length}</span>${progress}</div>
+      <div class="card rows">${body}</div></section>`;
   }).join("");
 }
 
@@ -278,7 +288,7 @@ function overviewHtml() {
 
   <div class="grid-2">
     <section class="card panel">
-      <h2>Readiness by area<button class="more" data-go="production" type="button">All capabilities →</button></h2>
+      <h2>Readiness by section<button class="more" data-go="production" type="button">All capabilities →</button></h2>
       <div class="legend">${legend}</div>
       <div class="areas">${areas.map(([a, g]) => `<div class="area-row" data-go="production" data-f-area="${esc(a)}" tabindex="0" role="button">
         <span class="name">${esc(a)}</span>${stackBar(g)}<span class="pct">${score(g)}%</span></div>`).join("")}</div>
@@ -348,7 +358,7 @@ function renderDrawer() {
     <div class="d-body">
       ${i.summary ? `<p class="d-summary">${esc(i.summary)}</p>` : ""}
       <dl>
-        <dt>Area</dt><dd>${esc(i.area)}</dd>
+        <dt>Section</dt><dd>${esc(i.area)}${i.topic ? ` <span style="color:var(--faint)">›</span> ${esc(i.topic)}` : ""}</dd>
         <dt>Priority</dt><dd>${esc(PRIORITY[i.priority] ?? i.priority)}</dd>
         <dt>Fix belongs in</dt><dd>${esc(FIX_IN[i.fix_in]?.label ?? i.fix_in)} <span style="color:var(--faint)">· ${esc(FIX_IN[i.fix_in]?.tip ?? "")}</span></dd>
         <dt>Owner</dt><dd>${i.owner ? `${avatar(i.owner)}<a class="ref" href="https://github.com/${encodeURIComponent(i.owner)}" target="_blank" rel="noopener">@${esc(i.owner)}</a>` : `<span style="color:var(--faint)">Nobody yet</span>`}</dd>

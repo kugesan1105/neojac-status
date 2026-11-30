@@ -1,16 +1,16 @@
 import { readFileSync } from "node:fs";
 
 export const COLUMNS = [
-  "id", "kind", "title", "area", "priority", "status", "blocker", "fix_in",
+  "id", "kind", "title", "area", "topic", "priority", "status", "blocker", "fix_in",
   "owner", "issue", "pr", "summary", "source", "updated",
 ];
 
 export const ALLOWED = {
   kind: ["feature", "unsupported", "bug"],
   area: [
-    "Data & store", "Graph runtime", "HTTP & transport", "Auth & security", "AI & LLM",
-    "Jobs & schedule", "Files & mail", "UI & pages", "Mobile & desktop", "Deploy & hosting",
-    "Observability", "Language", "Performance", "Memory", "Tooling", "Ecosystem",
+    "Server & HTTP", "Database", "Scale", "Auth & security", "by llm", "Jobs & schedule",
+    "Files & mail", "UI & pages", "Mobile & desktop", "Deploy & hosting", "Observability",
+    "Language", "Runtime performance", "Memory", "Tooling", "Ecosystem",
   ],
   priority: ["P0", "P1", "P2", "P3"],
   status: ["supported", "partial", "in-progress", "missing", "unknown", "open", "fixed"],
