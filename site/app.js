@@ -20,7 +20,7 @@ const PRIORITY = {
   P2: "P2: important, not blocking",
   P3: "P3: nice to have",
 };
-const KIND = { feature: "Production readiness", unsupported: "Not supported", bug: "Bugs" };
+const KIND = { unsupported: "Not supported: the big ones", feature: "Not supported: missing pieces", bug: "Bugs" };
 
 const TABS = [
   {
@@ -29,31 +29,14 @@ const TABS = [
     blurb: "",
   },
   {
-    id: "production", label: "Production readiness", filter: (i) => i.kind === "feature", group: "area",
-    title: "Production readiness",
-    blurb: "What a production app needs and neojac does not fully have yet, section by section.",
-  },
-  {
-    id: "unsupported", label: "Not supported", filter: (i) => i.kind === "unsupported", cards: true,
+    id: "unsupported", label: "Not supported", filter: (i) => i.kind === "unsupported" || i.kind === "feature", mixed: true,
     title: "Not supported",
-    blurb: "The big things people will ask about first. What neojac cannot do yet, and what is partly there.",
+    blurb: "What neojac cannot do yet: the big things people ask about first, then every smaller missing piece, section by section.",
   },
   {
     id: "bugs", label: "Bugs", filter: (i) => i.kind === "bug", group: "area",
     title: "Bugs",
-    blurb: "Things that work wrongly or slowly, section by section: server and HTTP, database, scale, by llm, the language and more. From GitHub issues and from building real apps on neojac.",
-  },
-  {
-    id: "blockers", label: "Blockers", hot: true, group: "area",
-    filter: (i) => i.blocker === "yes" && !done(i),
-    title: "Blockers",
-    blurb: "What stops a real app from going to production on neojac today. Each one has to be fixed or worked around before launch.",
-  },
-  {
-    id: "private", label: "Private compiler", group: "kind",
-    filter: (i) => (i.fix_in === "private" || i.fix_in === "both") && !done(i),
-    title: "Needs the private compiler",
-    blurb: "Work that cannot be done from the open repo: it needs the closed-source compiler or toolchain, alone or together with open-repo changes.",
+    blurb: "What works wrongly or slowly, section by section. From GitHub issues and from building real apps on neojac.",
   },
 ];
 
@@ -129,7 +112,10 @@ const tabItems = (tab) => DATA.items.filter(tab.filter ?? (() => true));
 function readHash() {
   const [path, query] = location.hash.replace(/^#\/?/, "").split("?");
   const p = new URLSearchParams(query ?? "");
-  state.tab = TABS.some((t) => t.id === path) ? path : "overview";
+  const OLD = { production: ["unsupported", {}], blockers: ["overview", { blockers: "1" }], private: ["overview", { fix_in: "private" }] };
+  let tabId = path;
+  if (OLD[path]) { tabId = OLD[path][0]; for (const [k, v] of Object.entries(OLD[path][1])) if (!p.has(k)) p.set(k, v); }
+  state.tab = TABS.some((t) => t.id === tabId) ? tabId : "overview";
   state.q = p.get("q") ?? "";
   state.f = Object.fromEntries(FILTERS.map((f) => [f.key, p.get(f.key) ?? ""]));
   state.blockersOnly = p.get("blockers") === "1";
@@ -166,11 +152,15 @@ function renderTabs() {
 }
 
 function renderIntro(tab) {
-  const searching = tab.id === "overview" && (state.q || state.f.area);
+  const searching = tab.id === "overview" && (state.q || state.blockersOnly || Object.values(state.f).some(Boolean));
   $("#intro").innerHTML = searching
     ? (state.q
       ? `<h1>Search</h1><p>Everything that matches “${esc(state.q)}”, across all views.</p>`
-      : `<h1>${esc(state.f.area)}</h1><p>Everything still open in this section: what is missing, its bugs and its blockers.</p>`)
+      : state.blockersOnly
+        ? `<h1>Blockers</h1><p>What stops a real app from going to production on neojac today, missing or broken.</p>`
+        : state.f.area
+          ? `<h1>${esc(state.f.area)}</h1><p>Everything still open in this section: what is missing, its bugs and its blockers.</p>`
+          : `<h1>Everything open</h1><p>Every open item that matches the filters, missing or broken.</p>`)
     : tab.id === "overview"
       ? `<div class="hero"><div class="hero-text"><h1>${esc(tab.title)}</h1></div><div class="hero-art" aria-hidden="true"></div></div>`
       : `<h1>${esc(tab.title)}</h1><p>${esc(tab.blurb)}</p>`;
@@ -178,7 +168,7 @@ function renderIntro(tab) {
 
 function renderFilters(tab, base) {
   const el = $("#filters");
-  if (tab.id === "overview" && !state.q && !state.f.area) { el.hidden = true; return; }
+  if (tab.id === "overview" && !state.q && !state.blockersOnly && !Object.values(state.f).some(Boolean)) { el.hidden = true; return; }
   el.hidden = false;
   const opts = (f) => {
     const values = f.values ?? (f.key === "area" ? DATA.areas
@@ -235,6 +225,14 @@ function groupedList(items, by) {
   }).join("");
 }
 
+function mixedHtml(items) {
+  const big = items.filter((i) => i.kind === "unsupported");
+  const rest = items.filter((i) => i.kind !== "unsupported");
+  if (!items.length) return emptyHtml();
+  return (big.length ? `<section class="group"><div class="group-head"><h3>The big ones</h3><span class="n">${big.length}</span></div>${cardsHtml(big)}</section>` : "")
+    + (rest.length ? `<div class="group-head" style="margin-top:8px"><h3>Every missing piece, by section</h3><span class="n">${rest.length}</span></div>${groupedList(rest, "area")}` : "");
+}
+
 function cardsHtml(items) {
   if (!items.length) return emptyHtml();
   return `<div class="cap-grid">${items.sort(byPriority).map((i) => `
@@ -281,7 +279,7 @@ function overviewHtml() {
 
   return `
   <section class="sections">
-    <div class="sec-head"><h2>By section</h2></div>
+    <div class="sec-head"><h2>By section</h2>${(() => { const n = DATA.items.filter((i) => i.blocker === "yes").length; return n ? `<a class="blk-link" href="#/overview?blockers=1">${n} blocker${n === 1 ? "" : "s"} →</a>` : ""; })()}</div>
     <div class="sec-grid">${sections.map(card).join("")}</div>
   </section>
 
@@ -307,7 +305,9 @@ function render() {
   const base = tab.id === "overview" ? DATA.items : tabItems(tab);
   renderFilters(tab, base);
   const view = $("#view");
-  if (tab.id === "overview") view.innerHTML = state.q || state.f.area ? searchHtml() : overviewHtml();
+  const filtered = state.q || state.blockersOnly || Object.values(state.f).some(Boolean);
+  if (tab.id === "overview") view.innerHTML = filtered ? searchHtml() : overviewHtml();
+  else if (tab.mixed) view.innerHTML = mixedHtml(applyFilters(base));
   else if (tab.cards) view.innerHTML = cardsHtml(applyFilters(base));
   else view.innerHTML = groupedList(applyFilters(base), tab.group);
   for (const img of view.querySelectorAll("img.avatar")) {
@@ -430,7 +430,7 @@ function footer() {
     <a href="items.csv" download>Download CSV</a>
     <a href="template.csv" download>Blank sheet</a>
     ${tracker ? `<a href="https://github.com/${esc(tracker)}" target="_blank" rel="noopener">Source on GitHub</a>` : ""}
-    <span>Keys: <kbd>/</kbd> search · <kbd>1</kbd>–<kbd>6</kbd> views · <kbd>Esc</kbd> close</span>`;
+    <span>Keys: <kbd>/</kbd> search · <kbd>1</kbd>–<kbd>3</kbd> views · <kbd>Esc</kbd> close</span>`;
   const c = $("#contribute");
   if (tracker) c.href = `https://github.com/${tracker}/blob/main/CONTRIBUTING.md`; else c.remove();
 }

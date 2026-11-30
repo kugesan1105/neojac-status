@@ -10,14 +10,15 @@ Excel, Numbers or Google Sheets. Merging a pull request to `main` redeploys the 
 
 The page shows only what still needs work: rows marked `supported` or `fixed` stay in the CSV but are not shown.
 
-| View | Shows rows where |
+| View | Shows |
 |---|---|
-| Overview | each section's open capabilities by status and its open bugs; what is not supported |
-| Production readiness | `kind` is `feature` and it is not supported yet |
-| Not supported | `kind` is `unsupported`: the big capabilities people ask about first |
-| Bugs | `kind` is `bug`, grouped by section, then topic |
-| Blockers | `blocker` is `yes` and the item is not supported or fixed |
-| Private compiler | `fix_in` is `private` or `both` and the item is not supported or fixed |
+| Overview | A card per section: what is open there, its blockers and bugs; and the big things not supported |
+| Not supported | `kind` `unsupported` (the big ones, as cards), then `kind` `feature` (every smaller missing piece), by section |
+| Bugs | `kind` `bug`, by section, then topic |
+
+Blockers (`blocker` is `yes`) and work for the private compiler (`fix_in` is `private` or `both`) are filters on every
+view, not views of their own: the "Blockers only" switch and "Fix anywhere". `#/overview?blockers=1` lists every
+blocker.
 
 ## The columns
 
