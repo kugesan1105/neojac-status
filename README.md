@@ -10,7 +10,7 @@ Excel, Numbers or Google Sheets. Merging a pull request to `main` redeploys the 
 
 | View | Shows rows where |
 |---|---|
-| Overview | everything: readiness score, readiness by area, blockers, work in flight |
+| Overview | each section's capabilities by status and its open bugs; what is not supported |
 | Production readiness | `kind` is `feature` |
 | Not supported | `kind` is `unsupported`: the big capabilities people ask about first |
 | Bugs | `kind` is `bug`, grouped by section, then topic |
@@ -35,9 +35,6 @@ Excel, Numbers or Google Sheets. Merging a pull request to `main` redeploys the 
 | `summary` | One or two sentences: what happens, what it costs |
 | `source` | Where the evidence is: a doc path, `file:line`, a test |
 | `updated` | `YYYY-MM-DD` |
-
-Readiness is weighted by priority: P0 counts 4, P1 3, P2 2, P3 1. A supported item counts in
-full, a partial one half, and an in-progress one a quarter.
 
 ## Working on it
 

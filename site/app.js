@@ -21,14 +21,12 @@ const PRIORITY = {
   P3: "P3: nice to have",
 };
 const KIND = { feature: "Production readiness", unsupported: "Not supported", bug: "Bugs" };
-const WEIGHT = { P0: 4, P1: 3, P2: 2, P3: 1 };
-const CREDIT = { supported: 1, partial: 0.5, "in-progress": 0.25 };
 
 const TABS = [
   {
     id: "overview", label: "Overview",
-    title: "Is neojac production grade yet?",
-    blurb: "Everything an app needs to go from dev to users on neojac: what works, what is missing, what is broken and what blocks it. One CSV in the repo is the source; a merged pull request updates this page.",
+    title: "neojac status",
+    blurb: "What neojac supports, what is missing, the bugs and the blockers, section by section. One CSV in the repo is the source; a merged pull request updates this page.",
   },
   {
     id: "production", label: "Production readiness", filter: (i) => i.kind === "feature", group: "area",
@@ -100,12 +98,6 @@ const blockerTag = (i) => i.blocker === "yes" && !done(i)
 const fixTag = (i) => i.fix_in === "private" || i.fix_in === "both"
   ? `<span class="tag private" data-tip="${esc(FIX_IN[i.fix_in].tip)}"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>${esc(FIX_IN[i.fix_in].label)}</span>` : "";
 const statusColor = (s) => ({ supported: "var(--ok)", fixed: "var(--ok)", partial: "var(--warn)", "in-progress": "var(--info)", missing: "var(--bad)", open: "var(--bad)" })[s] ?? "var(--none)";
-
-function score(items) {
-  let got = 0, all = 0;
-  for (const i of items) { const w = WEIGHT[i.priority] ?? 1; all += w; got += w * (CREDIT[i.status] ?? 0); }
-  return all ? Math.round((got / all) * 100) : 0;
-}
 
 function stackBar(items) {
   const n = items.length || 1;
@@ -220,7 +212,7 @@ function groupedList(items, by) {
     const g = items.filter((i) => i[by] === k).sort(byPriority);
     if (!g.length) return "";
     const progress = by === "area" && g.every((i) => i.kind !== "bug")
-      ? `${stackBar(g)}<span class="gp">${score(g)}%</span>` : "";
+      ? stackBar(g) : "";
     let body;
     if (by === "area" && g.some((i) => i.topic)) {
       const topics = [...new Set(g.map((i) => i.topic || "Other"))];
@@ -252,60 +244,23 @@ const emptyHtml = () => `<div class="empty"><b>Nothing matches</b>Try another fi
 function overviewHtml() {
   const feats = DATA.items.filter((i) => i.kind === "feature");
   const bugs = DATA.items.filter((i) => i.kind === "bug" && i.status !== "fixed");
-  const blockers = DATA.items.filter((i) => i.blocker === "yes" && !done(i));
-  const flight = DATA.items.filter((i) => i.status === "in-progress");
-  const priv = DATA.items.filter((i) => (i.fix_in === "private" || i.fix_in === "both") && !done(i));
-  const pct = score(feats);
-  const C = 2 * Math.PI * 34;
-  const supported = feats.filter((i) => i.status === "supported").length;
-
-  const areas = DATA.areas.map((a) => [a, feats.filter((i) => i.area === a)]).filter(([, g]) => g.length);
+  const areas = DATA.areas
+    .map((a) => [a, feats.filter((i) => i.area === a), bugs.filter((i) => i.area === a)])
+    .filter(([, f, b]) => f.length || b.length);
   const legend = ["supported", "partial", "in-progress", "unknown", "missing"]
     .map((s) => `<span><i class="b-${s}" style="background:${statusColor(s)}"></i>${STATUS[s].label}</span>`).join("");
-  const mini = (list) => list.length ? `<ul class="mini">${list.map((i) => `<li data-id="${esc(i.id)}" tabindex="0" role="button">
-      ${prio(i.priority)}<span class="t">${esc(i.title)}</span><span class="who">${refs(i)}${avatar(i.owner)}</span></li>`).join("")}</ul>`
-    : `<p class="hint">None right now.</p>`;
   const unsupported = DATA.items.filter((i) => i.kind === "unsupported" && !done(i)).sort(byPriority);
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
   return `
-  <div class="kpis">
-    <button class="card kpi hero" data-go="production" type="button">
-      <svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${pct}% ready">
-        <defs><linearGradient id="ember" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs>
-        <circle class="track" cx="42" cy="42" r="34"/>
-        <circle class="arc" cx="42" cy="42" r="34" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 42 42)"/>
-        <text x="42" y="49" text-anchor="middle">${pct}%</text>
-      </svg>
-      <div><div class="label">Production readiness</div>
-        <div class="value">${supported}<span style="color:var(--faint);font-size:18px"> / ${feats.length}</span></div>
-        <div class="sub" data-tip="Supported counts fully, partial half, in progress a quarter; P0 weighs 4, P1 3, P2 2, P3 1">capabilities supported · weighted by priority</div></div>
-    </button>
-    <button class="card kpi" data-go="blockers" type="button"><div class="label">Blockers</div><div class="value" style="color:var(--bad)">${blockers.length}</div><div class="sub">stop a production launch</div></button>
-    <button class="card kpi" data-go="bugs" type="button"><div class="label">Open bugs</div><div class="value">${bugs.length}</div><div class="sub"><b>${bugs.filter((i) => i.priority === "P0").length} P0</b> · ${bugs.filter((i) => i.priority === "P1").length} P1</div></button>
-    <button class="card kpi" data-go="production" data-f-status="in-progress" type="button"><div class="label">In flight</div><div class="value" style="color:var(--info)">${flight.length}</div><div class="sub">with an open PR or owner</div></button>
-    <button class="card kpi" data-go="private" type="button"><div class="label">Private compiler</div><div class="value">${priv.length}</div><div class="sub">need the closed source</div></button>
-  </div>
-
-  <div class="grid-2">
-    <section class="card panel">
-      <h2>Readiness by section<button class="more" data-go="production" type="button">All capabilities →</button></h2>
-      <div class="legend">${legend}</div>
-      <div class="areas">${areas.map(([a, g]) => `<div class="area-row" data-go="production" data-f-area="${esc(a)}" tabindex="0" role="button">
-        <span class="name">${esc(a)}</span>${stackBar(g)}<span class="pct">${score(g)}%</span></div>`).join("")}</div>
-    </section>
-    <div style="display:flex;flex-direction:column;gap:16px">
-      <section class="card panel">
-        <h2><span style="color:var(--bad)">●</span> Blocking production<button class="more" data-go="blockers" type="button">All →</button></h2>
-        <p class="hint">Fix these and a real app can ship.</p>
-        ${mini(blockers.sort(byPriority).slice(0, 6))}
-      </section>
-      <section class="card panel">
-        <h2><span style="color:var(--info)">●</span> In flight<button class="more" data-go="production" data-f-status="in-progress" type="button">All →</button></h2>
-        <p class="hint">Open pull requests and owners.</p>
-        ${mini(flight.sort(byPriority).slice(0, 6))}
-      </section>
-    </div>
-  </div>
+  <section class="card panel">
+    <h2>By section<button class="more" data-go="production" type="button">All capabilities →</button></h2>
+    <p class="hint">What has been checked so far, from the docs, GitHub and the apps built on neojac. Not a full audit.</p>
+    <div class="legend">${legend}</div>
+    <div class="areas">${areas.map(([a, f, b]) => `<div class="area-row" data-go="${f.length ? "production" : "bugs"}" data-f-area="${esc(a)}" tabindex="0" role="button">
+      <span class="name">${esc(a)}</span>${f.length ? stackBar(f) : `<div class="bar"></div>`}
+      <span class="pct">${b.length ? `<span data-tip="Open bugs in ${esc(a)}">${plural(b.length, "bug")}</span>` : ""}</span></div>`).join("")}</div>
+  </section>
 
   <section class="card panel">
     <h2>Not supported yet<button class="more" data-go="unsupported" type="button">See all →</button></h2>
