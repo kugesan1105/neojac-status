@@ -191,7 +191,7 @@ function downloadsHtml() {
       ${repo ? row("neojac-t3code", "T3 Code with neojac built in. A desktop app of its own; needs neojac installed.", action) : ""}
       ${ext ? row("VS Code", "The Jac extension, with the Architecture and App panels. It installs neojac in one click if it is missing.",
         `<a class="btn" href="https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(ext)}" target="_blank" rel="noopener">Open in Marketplace ↗</a>`) : ""}
-      ${ext ? row("Cursor and Antigravity", "The same Jac extension, from Open VSX: search for Jac in the editor's extensions. The panels and the one-click install work as in VS Code; the editors' own agents do not use neojac's tools yet.",
+      ${ext ? row("Cursor and Antigravity", "The same Jac extension, from Open VSX: search for Jac in the editor's extensions. The panels and the one-click install work as in VS Code. In the extension's next release, the editors' own agents get neojac's tools and skills too.",
         `<a class="btn" href="https://open-vsx.org/extension/${ext.split(".").map(encodeURIComponent).join("/")}" target="_blank" rel="noopener">Open in Open VSX ↗</a>`) : ""}
       ${plugin ? row("OpenCode", `A plugin. Run this, then open a neojac project in the <a href="https://opencode.ai/download" target="_blank" rel="noopener">OpenCode desktop app</a>: its side panel has the Architecture and App tabs, and installs neojac in one click if it is missing. <a href="https://github.com/${esc(plugin)}#readme" target="_blank" rel="noopener">Setup notes ↗</a>`,
         `<div class="dl-cmd"><code>opencode plugin add github:${esc(plugin)}</code><button class="btn" id="dl-copy" type="button">Copy</button></div>`) : ""}
