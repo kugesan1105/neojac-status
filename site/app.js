@@ -189,7 +189,7 @@ function downloadsHtml() {
     <p class="dl-sub">They give your agents neojac's tools, and show your project's architecture and an App tab that runs your app.</p>
     <div class="dl-list">
       ${repo ? row("neojac-t3code", "T3 Code with neojac built in. A desktop app of its own; needs neojac installed.", action) : ""}
-      ${ext ? row("VS Code", "The Jac extension; needs neojac installed. The Architecture and App panels come with its next release.",
+      ${ext ? row("VS Code", "The Jac extension, with the Architecture and App panels. It installs neojac in one click if it is missing.",
         `<a class="btn" href="https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(ext)}" target="_blank" rel="noopener">Open in Marketplace ↗</a>`) : ""}
       ${plugin ? row("OpenCode", `A plugin. Run this, then open a neojac project in the <a href="https://opencode.ai/download" target="_blank" rel="noopener">OpenCode desktop app</a>: its side panel has the Architecture and App tabs, and installs neojac in one click if it is missing. <a href="https://github.com/${esc(plugin)}#readme" target="_blank" rel="noopener">Setup notes ↗</a>`,
         `<div class="dl-cmd"><code>opencode plugin add github:${esc(plugin)}</code><button class="btn" id="dl-copy" type="button">Copy</button></div>`) : ""}
