@@ -619,6 +619,7 @@ main { padding-top: 28px; padding-bottom: 64px; }
 .dl-how a { color: var(--accent); }
 .dl-code { box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 7px 6px 7px 10px; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 8px; }
 .dl-code code { flex: 1; min-width: 0; font: 11px/1.7 var(--mono); color: var(--text); white-space: pre-wrap; overflow-wrap: break-word; }
+.dl-w { white-space: nowrap; }
 .dl-copy { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel); color: var(--muted); cursor: pointer; }
 .dl-copy:hover { color: var(--text); border-color: var(--accent); }
 .dl-copy::before { content: ""; width: 13px; height: 13px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;

@@ -178,7 +178,7 @@ function downloadsHtml() {
   const plugin = DATA.config.downloads?.opencode_plugin;
   const claude = DATA.config.downloads?.claude_plugin;
   const orca = DATA.config.downloads?.orca_plugin;
-  const code = (text) => `<span class="dl-code"><code>${esc(text)}</code><button class="dl-copy" type="button" data-copy="${esc(text)}" title="Copy" aria-label="Copy"></button></span>`;
+  const code = (text) => `<span class="dl-code"><code>${text.split("\n").map((line) => line.split(" ").map((w) => `<span class="dl-w">${esc(w)}</span>`).join(" ")).join("\n")}</code><button class="dl-copy" type="button" data-copy="${esc(text)}" title="Copy" aria-label="Copy"></button></span>`;
   const ovsx = ext ? `https://open-vsx.org/extension/${ext.split(".").map(encodeURIComponent).join("/")}` : "";
   const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
   const btn = (href, text) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${text} ↗</a>`;
@@ -197,13 +197,13 @@ function downloadsHtml() {
     repo && { name: "neojac-t3code", kind: "Desktop app", logos: [{ src: "img/logo.svg", tile: true }],
       action,
       steps: [`Install neojac from ${link("https://neojac.dev/", "neojac.dev")}.`, "Download and install the app.", "Open a neojac project: the Architecture and App tabs sit beside the chat."] },
-    claude && { name: "Claude Code", kind: "Plugin", wide: true, logos: [{ src: "img/tools/claude.svg", tile: true }],
+    claude && { name: "Claude Code", kind: "Plugin", logos: [{ src: "img/tools/claude.svg", tile: true }],
       action: code(`/plugin marketplace add ${claude}\n/plugin install neojac@neojac`),
       steps: ["Run the two commands above inside Claude Code.", "Restart Claude Code in a neojac project.", `Want the panels too? Run Claude Code in VS Code, Cursor or Antigravity with the Jac extension. ${link(`https://github.com/${claude}#readme`, "Setup notes ↗")}`] },
-    plugin && { name: "OpenCode", kind: "Plugin", wide: true, logos: [{ src: "img/tools/opencode.png" }],
+    plugin && { name: "OpenCode", kind: "Plugin", logos: [{ src: "img/tools/opencode.png" }],
       action: code(`opencode plugin add github:${plugin}`),
       steps: ["Run the command above in a terminal.", `Open a neojac project in the ${link("https://opencode.ai/download", "OpenCode desktop app")}.`, `Open the side panel for the Architecture and App tabs. ${link(`https://github.com/${plugin}#readme`, "Setup notes ↗")}`] },
-    orca && { name: "Orca", kind: "Plugin", wide: true, logos: [{ src: "img/tools/orca.png" }],
+    orca && { name: "Orca", kind: "Plugin", logos: [{ src: "img/tools/orca.png" }],
       action: code(`orca plugin install ${orca}`),
       steps: ["Run the command above in a terminal.", "Orca asks you to approve the plugin: run the command it prints.", `Open a neojac project in Orca and pick Architecture or App in the right sidebar. ${link(`https://github.com/${orca}#readme`, "Setup notes ↗")}`] },
   ].filter(Boolean);
