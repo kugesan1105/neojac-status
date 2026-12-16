@@ -176,6 +176,8 @@ function downloadsHtml() {
   }
   const ext = DATA.config.downloads?.vscode_extension;
   const plugin = DATA.config.downloads?.opencode_plugin;
+  const claude = DATA.config.downloads?.claude_plugin;
+  const cmd = (text) => `<div class="dl-cmd"><code>${esc(text)}</code><button class="btn dl-copy" type="button">Copy</button></div>`;
   const row = (name, text, side) => `<article class="dl-tool"><div><h3>${name}</h3><p>${text}</p></div><div class="dl-side">${side}</div></article>`;
   return `
   <section class="dl-hero">
@@ -194,7 +196,9 @@ function downloadsHtml() {
       ${ext ? row("Cursor and Antigravity", "The same Jac extension, from Open VSX: search for Jac in the editor's extensions. The panels and the one-click install work as in VS Code. The editors' own agents get neojac's tools and skills too.",
         `<a class="btn" href="https://open-vsx.org/extension/${ext.split(".").map(encodeURIComponent).join("/")}" target="_blank" rel="noopener">Open in Open VSX ↗</a>`) : ""}
       ${plugin ? row("OpenCode", `A plugin. Run this, then open a neojac project in the <a href="https://opencode.ai/download" target="_blank" rel="noopener">OpenCode desktop app</a>: its side panel has the Architecture and App tabs, and installs neojac in one click if it is missing. <a href="https://github.com/${esc(plugin)}#readme" target="_blank" rel="noopener">Setup notes ↗</a>`,
-        `<div class="dl-cmd"><code>opencode plugin add github:${esc(plugin)}</code><button class="btn" id="dl-copy" type="button">Copy</button></div>`) : ""}
+        cmd(`opencode plugin add github:${plugin}`)) : ""}
+      ${claude ? row("Claude Code", `A plugin. Run these two commands inside Claude Code, then restart it: the agent gets neojac's tools, skills and guidance, and offers to install neojac if it is missing. The panels come from the Jac extension when Claude Code runs in an editor. <a href="https://github.com/${esc(claude)}#readme" target="_blank" rel="noopener">Setup notes ↗</a>`,
+        cmd(`/plugin marketplace add ${claude}\n/plugin install neojac@neojac`)) : ""}
     </div>
   </section>`;
 }
@@ -531,7 +535,7 @@ function bind() {
   $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
   $("#view").addEventListener("click", (e) => {
     if (e.target.closest("#dl-more")) { menuOpen = !menuOpen; return render(); }
-    const copy = e.target.closest("#dl-copy");
+    const copy = e.target.closest(".dl-copy");
     if (copy) {
       const text = copy.previousElementSibling.textContent;
       navigator.clipboard?.writeText(text).then(() => { copy.textContent = "Copied"; setTimeout(() => (copy.textContent = "Copy"), 1400); });

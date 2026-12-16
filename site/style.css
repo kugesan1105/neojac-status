@@ -605,11 +605,11 @@ main { padding-top: 28px; padding-bottom: 64px; }
 .dl-split.sm .dl-more { width: 34px; }
 .dl-split.sm .dl-menu { left: auto; right: 0; transform: none; }
 .dl-cmd { display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 12px; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 8px; }
-.dl-cmd code { font: 12px/1.5 var(--mono); white-space: nowrap; }
+.dl-cmd code { font: 12px/1.5 var(--mono); white-space: pre; }
 .dl-cmd .btn { flex: none; height: 26px; padding: 0 10px; font-size: 12px; }
 @media (max-width: 760px) {
   .dl-tool { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .dl-side { justify-content: flex-start; flex-wrap: wrap; }
   .dl-cmd { max-width: 100%; }
-  .dl-cmd code { white-space: normal; overflow-wrap: anywhere; }
+  .dl-cmd code { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
