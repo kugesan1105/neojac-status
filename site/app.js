@@ -175,6 +175,7 @@ function downloadsHtml() {
     action = `<p class="dl-meta">${why} ${releases ? `<a href="${esc(releases)}" target="_blank" rel="noopener">Releases on GitHub ↗</a>` : ""}</p>`;
   }
   const ext = DATA.config.downloads?.vscode_extension;
+  const plugin = DATA.config.downloads?.opencode_plugin;
   return `
   <section class="dl-hero">
     <h1>neojac-t3code<span>One download.</span></h1>
@@ -188,6 +189,12 @@ function downloadsHtml() {
         <h3>VS Code</h3>
         <p>The Jac extension, in the VS Code you already use. The Architecture and App panels come with its next release.</p>
         <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(ext)}" target="_blank" rel="noopener">Open in Marketplace ↗</a>
+      </article>` : ""}
+      ${plugin ? `<article class="card dl-card">
+        <h3>OpenCode</h3>
+        <p>A plugin for the OpenCode you already use: agents that know neojac, plus Architecture and App tabs in the desktop app.</p>
+        <div class="dl-cmd"><code>opencode plugin add github:${esc(plugin)}</code><button class="btn" id="dl-copy" type="button">Copy</button></div>
+        <a class="btn" href="https://github.com/${esc(plugin)}" target="_blank" rel="noopener">Setup on GitHub ↗</a>
       </article>` : ""}
       <article class="card dl-card">
         <h3>neojac</h3>
@@ -530,6 +537,12 @@ function bind() {
   $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
   $("#view").addEventListener("click", (e) => {
     if (e.target.closest("#dl-more")) { menuOpen = !menuOpen; return render(); }
+    const copy = e.target.closest("#dl-copy");
+    if (copy) {
+      const text = copy.previousElementSibling.textContent;
+      navigator.clipboard?.writeText(text).then(() => { copy.textContent = "Copied"; setTimeout(() => (copy.textContent = "Copy"), 1400); });
+      return;
+    }
     const li = e.target.closest(".sec li[data-id]");
     if (li) return openItem(li.dataset.id);
     const g = e.target.closest("[data-go]");

@@ -12,6 +12,7 @@
   },
   "downloads": {
     "repo": "kugesan1105/neojac-t3code",
-    "vscode_extension": "jaseci-labs.jaclang-extension"
+    "vscode_extension": "jaseci-labs.jaclang-extension",
+    "opencode_plugin": "kugesan1105/opencode-neojac"
   }
 }

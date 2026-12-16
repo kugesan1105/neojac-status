@@ -593,3 +593,6 @@ main { padding-top: 28px; padding-bottom: 64px; }
 .dl-card h3 { margin: 0; font-size: 16px; }
 .dl-card p { margin: 0 0 6px; color: var(--muted); flex: 1; }
 .dl-card .btn { align-self: flex-start; color: var(--text); text-decoration: none; }
+.dl-cmd { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 6px 6px 6px 10px; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 8px; }
+.dl-cmd code { flex: 1; min-width: 0; font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
+.dl-cmd .btn { align-self: center; }
