@@ -591,16 +591,9 @@ main { padding-top: 28px; padding-bottom: 64px; }
 .dl-hero a.dl-main:hover { border-radius: 10px; }
 .dl-others { max-width: 1120px; margin: 0 auto 48px; }
 .dl-others h2 { font-size: 20px; margin: 0 0 20px; text-align: center; letter-spacing: -.01em; }
-.dl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 14px; }
-.dl-card { min-width: 0; }
-.dl-plugins { margin-top: 14px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; }
-.dl-prow { position: relative; display: grid; grid-template-columns: 38px 170px minmax(0, 1fr) 28px; align-items: center; gap: 14px; padding: 14px 18px; }
-.dl-prow + .dl-prow { border-top: 1px solid var(--line-2); }
-.dl-prow h3 { margin: 0; font-size: 15px; }
-.dl-prow .dl-how { margin: 0; }
-.dl-prow .dl-how summary { position: static; }
-.dl-prow .dl-how ol { top: calc(100% - 8px); right: 12px; }
-.dl-prow:has(.dl-how[open]) { z-index: 10; }
+.dl-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 14px; }
+.dl-card { flex: 0 1 360px; min-width: 0; }
+.dl-card.wide { flex-basis: 547px; }
 .dl-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 18px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; transition: border-color .15s; }
 .dl-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2)); }
 .dl-card header { display: flex; align-items: center; gap: 12px; padding-right: 36px; }
@@ -640,9 +633,7 @@ main { padding-top: 28px; padding-bottom: 64px; }
 .dl-cmd code { font: 12px/1.5 var(--mono); white-space: pre; }
 .dl-cmd .btn { flex: none; height: 26px; padding: 0 10px; font-size: 12px; }
 @media (max-width: 760px) {
-  .dl-grid { grid-template-columns: 1fr; }
-  .dl-prow { grid-template-columns: 38px minmax(0, 1fr) 28px; }
-  .dl-prow .dl-code { grid-column: 1 / -1; grid-row: 2; }
+  .dl-card { flex-basis: 100%; }
   .dl-cmd { max-width: 100%; }
   .dl-cmd code { white-space: pre-wrap; overflow-wrap: anywhere; }
 }

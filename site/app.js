@@ -187,12 +187,6 @@ function downloadsHtml() {
       <div class="dl-act">${t.action}</div>
       <details class="dl-how"><summary title="How to set up" aria-label="How to set up"></summary><ol>${t.steps.map((x) => `<li>${x}</li>`).join("")}</ol></details>
     </article>`;
-  const row = (t) => `<div class="dl-prow">
-      <span class="dl-logos">${t.logos.map((l) => `<img class="dl-logo${l.tile ? " tile" : ""}" src="${l.src}" alt="" width="38" height="38">`).join("")}</span>
-      <div><h3>${t.name}</h3><span class="dl-kind">${t.kind}</span></div>
-      ${t.action}
-      <details class="dl-how"><summary title="How to set up" aria-label="How to set up"></summary><ol>${t.steps.map((x) => `<li>${x}</li>`).join("")}</ol></details>
-    </div>`;
   const tools = [
     ext && { name: "VS Code", kind: "Extension", logos: [{ src: "img/tools/vscode.png", tile: true }],
       action: btn(`https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(ext)}`, "Open in Marketplace"),
@@ -205,13 +199,13 @@ function downloadsHtml() {
       steps: [`Install neojac from ${link("https://neojac.dev/", "neojac.dev")}.`, "Download and install the app.", "Open a neojac project: the Architecture and App tabs sit beside the chat."] },
     claude && { name: "Claude Code", kind: "Plugin", wide: true, logos: [{ src: "img/tools/claude.svg", tile: true }],
       action: code(`/plugin marketplace add ${claude}\n/plugin install neojac@neojac`),
-      steps: ["Run the two commands inside Claude Code.", "Restart Claude Code in a neojac project.", `Want the panels too? Run Claude Code in VS Code, Cursor or Antigravity with the Jac extension. ${link(`https://github.com/${claude}#readme`, "Setup notes ↗")}`] },
+      steps: ["Run the two commands above inside Claude Code.", "Restart Claude Code in a neojac project.", `Want the panels too? Run Claude Code in VS Code, Cursor or Antigravity with the Jac extension. ${link(`https://github.com/${claude}#readme`, "Setup notes ↗")}`] },
     plugin && { name: "OpenCode", kind: "Plugin", wide: true, logos: [{ src: "img/tools/opencode.png" }],
       action: code(`opencode plugin add github:${plugin}`),
-      steps: ["Run the command in a terminal.", `Open a neojac project in the ${link("https://opencode.ai/download", "OpenCode desktop app")}.`, `Open the side panel for the Architecture and App tabs. ${link(`https://github.com/${plugin}#readme`, "Setup notes ↗")}`] },
+      steps: ["Run the command above in a terminal.", `Open a neojac project in the ${link("https://opencode.ai/download", "OpenCode desktop app")}.`, `Open the side panel for the Architecture and App tabs. ${link(`https://github.com/${plugin}#readme`, "Setup notes ↗")}`] },
     orca && { name: "Orca", kind: "Plugin", wide: true, logos: [{ src: "img/tools/orca.png" }],
       action: code(`orca plugin install ${orca}`),
-      steps: ["Run the command in a terminal.", "Orca asks you to approve the plugin: run the command it prints.", `Open a neojac project in Orca and pick Architecture or App in the right sidebar. ${link(`https://github.com/${orca}#readme`, "Setup notes ↗")}`] },
+      steps: ["Run the command above in a terminal.", "Orca asks you to approve the plugin: run the command it prints.", `Open a neojac project in Orca and pick Architecture or App in the right sidebar. ${link(`https://github.com/${orca}#readme`, "Setup notes ↗")}`] },
   ].filter(Boolean);
   return `
   <section class="dl-hero">
@@ -222,8 +216,7 @@ function downloadsHtml() {
   </section>
   <section class="dl-others">
     <h2>Or bring neojac to the coding tool you already use</h2>
-    <div class="dl-grid">${tools.filter((t) => !t.wide).map(card).join("")}</div>
-    <div class="dl-plugins">${tools.filter((t) => t.wide).map(row).join("")}</div>
+    <div class="dl-grid">${tools.map(card).join("")}</div>
   </section>`;
 }
 
