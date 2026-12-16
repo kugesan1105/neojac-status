@@ -162,45 +162,37 @@ function downloadsHtml() {
   const pick = files.find((p) => p.os === visitor.os && p.arch === visitor.arch) ?? files.find((p) => p.os === visitor.os) ?? files[0];
   let action;
   if (release.status === "ready" && pick) {
-    action = `<div class="dl-split">
+    action = `<div class="dl-split sm">
         <a class="dl-main" href="${esc(pick.asset.browser_download_url)}">Download for ${esc(pick.name)}</a>
         <button class="dl-more" id="dl-more" type="button" aria-expanded="${menuOpen}" aria-label="Other systems"><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
         <div class="dl-menu" ${menuOpen ? "" : "hidden"}>${files.map(download).join("")}<a class="dl-row all" href="${esc(release.url)}" target="_blank" rel="noopener"><b>All downloads</b></a></div>
       </div>
-      <p class="dl-meta">neojac-t3code ${esc(release.version)}, ${esc(megabytes(pick.asset.size))}, for ${esc(pick.os === "mac" ? pick.detail.split(",")[0] : ARCH_LABEL[pick.arch])}. Free, with no account.</p>`;
+      <span class="dl-note">${esc(release.version)} · ${esc(megabytes(pick.asset.size))} · ${esc(pick.os === "mac" ? pick.detail.split(",")[0] : ARCH_LABEL[pick.arch])}</span>`;
   } else if (release.status === "loading" || release.status === "idle") {
-    action = `<div class="dl-split"><span class="dl-main busy">Finding the latest release…</span></div>`;
+    action = `<span class="dl-note">Finding the latest release…</span>`;
   } else {
-    const why = release.status === "none" ? "No public release yet." : `Could not reach GitHub (${esc(release.message)}).`;
-    action = `<p class="dl-meta">${why} ${releases ? `<a href="${esc(releases)}" target="_blank" rel="noopener">Releases on GitHub ↗</a>` : ""}</p>`;
+    const why = release.status === "none" ? "No public release yet." : "Could not reach GitHub.";
+    action = `<span class="dl-note">${why}</span>${releases ? `<a class="btn" href="${esc(releases)}" target="_blank" rel="noopener">Releases on GitHub ↗</a>` : ""}`;
   }
   const ext = DATA.config.downloads?.vscode_extension;
   const plugin = DATA.config.downloads?.opencode_plugin;
+  const row = (name, text, side) => `<article class="dl-tool"><div><h3>${name}</h3><p>${text}</p></div><div class="dl-side">${side}</div></article>`;
   return `
   <section class="dl-hero">
-    <h1>neojac-t3code<span>One download.</span></h1>
-    <p class="dl-lead">T3 Code with neojac built in: coding agents that know neojac, your project's architecture drawn as it changes, and an App tab that runs your app and calls its endpoints.</p>
-    ${action}
+    <h1>neojac<span>One download.</span></h1>
+    <p class="dl-lead">A studio on your own machine: an agent that builds with you, your project's architecture drawn as it changes, and every toolchain and package ecosystem already inside.</p>
+    <a class="dl-split dl-main" href="https://neojac.dev/" target="_blank" rel="noopener">Get neojac ↗</a>
+    <p class="dl-meta">For Windows, macOS and Linux, from neojac.dev. Free, with no account.</p>
   </section>
   <section class="dl-others">
-    <h2>Other ways to use neojac</h2>
-    <div class="dl-grid">
-      ${ext ? `<article class="card dl-card">
-        <h3>VS Code</h3>
-        <p>The Jac extension, in the VS Code you already use. The Architecture and App panels come with its next release.</p>
-        <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(ext)}" target="_blank" rel="noopener">Open in Marketplace ↗</a>
-      </article>` : ""}
-      ${plugin ? `<article class="card dl-card">
-        <h3>OpenCode</h3>
-        <p>A plugin for the OpenCode you already use: agents that know neojac, plus Architecture and App tabs in the desktop app.</p>
-        <div class="dl-cmd"><code>opencode plugin add github:${esc(plugin)}</code><button class="btn" id="dl-copy" type="button">Copy</button></div>
-        <a class="btn" href="https://github.com/${esc(plugin)}" target="_blank" rel="noopener">Setup on GitHub ↗</a>
-      </article>` : ""}
-      <article class="card dl-card">
-        <h3>neojac</h3>
-        <p>The neojac studio and toolchain on its own: the command line, the desktop app and every package ecosystem.</p>
-        <a class="btn" href="https://neojac.dev/" target="_blank" rel="noopener">neojac.dev ↗</a>
-      </article>
+    <h2>Or bring neojac to the coding tool you already use</h2>
+    <p class="dl-sub">Each one needs neojac installed. They give your agents neojac's tools, and show your project's architecture and an App tab that runs your app.</p>
+    <div class="dl-list">
+      ${repo ? row("neojac-t3code", "T3 Code with neojac built in. A desktop app of its own.", action) : ""}
+      ${ext ? row("VS Code", "The Jac extension. The Architecture and App panels come with its next release.",
+        `<a class="btn" href="https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(ext)}" target="_blank" rel="noopener">Open in Marketplace ↗</a>`) : ""}
+      ${plugin ? row("OpenCode", `A plugin. Run this, then open a neojac project in the <a href="https://opencode.ai/download" target="_blank" rel="noopener">OpenCode desktop app</a>: its side panel has the Architecture and App tabs. <a href="https://github.com/${esc(plugin)}#readme" target="_blank" rel="noopener">Setup notes ↗</a>`,
+        `<div class="dl-cmd"><code>opencode plugin add github:${esc(plugin)}</code><button class="btn" id="dl-copy" type="button">Copy</button></div>`) : ""}
     </div>
   </section>`;
 }
