@@ -9,5 +9,9 @@
     "isso port": "https://github.com/jaseci-labs/jacify-lab/pull/2",
     "plane port": "https://github.com/jaseci-labs/jacify-lab/pull/1",
     "lccn predictor port": "https://github.com/jaseci-labs/jacify-lab/pull/3"
+  },
+  "downloads": {
+    "repo": "kugesan1105/neojac-t3code",
+    "vscode_extension": "jaseci-labs.jaclang-extension"
   }
 }

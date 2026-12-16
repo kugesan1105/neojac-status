@@ -553,3 +553,43 @@ main { padding-top: 28px; padding-bottom: 64px; }
 @media (hover: none) {
   .kpi:hover, .cap:hover, .sec:hover, .chip:hover { transform: none; }
 }
+
+/* ---------- downloads ---------- */
+.dl-hero { position: relative; z-index: 5; text-align: center; padding: 40px 0 56px; }
+.dl-hero h1 { margin: 0; font-size: clamp(44px, 8vw, 88px); line-height: 1.02; letter-spacing: -.045em; font-weight: 800; }
+.dl-hero h1 span { display: block; color: var(--accent); }
+.dl-lead { margin: 22px auto 30px; max-width: 640px; color: var(--muted); font-size: 18px; line-height: 1.6; }
+.dl-split { position: relative; display: inline-flex; border-radius: 10px; background: var(--accent); color: #140a04; }
+.dl-main {
+  display: inline-flex; align-items: center; height: 52px; padding: 0 26px;
+  color: inherit; text-decoration: none; font-size: 17px; font-weight: 650;
+}
+.dl-main.busy { color: rgba(20, 10, 4, .7); }
+.dl-more {
+  width: 50px; border: 0; border-left: 1px solid rgba(0, 0, 0, .22); background: none;
+  color: inherit; cursor: pointer; border-radius: 0 10px 10px 0;
+}
+.dl-main:hover, .dl-more:hover { background: rgba(255, 255, 255, .1); }
+.dl-main:first-child:hover { border-radius: 10px 0 0 10px; }
+.dl-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.dl-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.dl-menu {
+  position: absolute; z-index: 20; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  width: 340px; padding: 6px; border-radius: var(--radius); text-align: left;
+  background: var(--panel); border: 1px solid var(--line-2); box-shadow: var(--shadow); color: var(--text);
+}
+.dl-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding: 10px 12px; border-radius: var(--radius-sm); color: inherit; text-decoration: none;
+}
+.dl-row span { color: var(--muted); font-size: 13px; }
+.dl-row:hover { background: var(--hover); }
+.dl-row.all { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+.dl-meta { margin: 18px 0 0; color: var(--muted); font-size: 14px; }
+.dl-meta a { color: var(--accent); }
+.dl-others h2 { font-size: 15px; margin: 0 0 12px; }
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.dl-card { padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.dl-card h3 { margin: 0; font-size: 16px; }
+.dl-card p { margin: 0 0 6px; color: var(--muted); flex: 1; }
+.dl-card .btn { align-self: flex-start; color: var(--text); text-decoration: none; }

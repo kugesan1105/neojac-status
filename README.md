@@ -16,6 +16,7 @@ The page shows only what still needs work: rows marked `supported` or `fixed` st
 | Apps | Every row of `data/apps.csv`: the 16 apps of the battle-test programme (jaseci-labs/jac#10959) and other runs, each with its status, jacify-lab PR and findings |
 | Not supported | `kind` `unsupported` (the big ones, as cards), then `kind` `feature` (every smaller missing piece), by section |
 | Bugs | `kind` `bug`, by section, then topic |
+| Downloads | The latest release of `downloads.repo` in `config.json` (neojac-t3code): a download button for the visitor's system and every installer, read live from GitHub |
 
 Blockers (`blocker` is `yes`) and work for the private compiler (`fix_in` is `private` or `both`) are filters on every
 view, not views of their own: the "Blockers only" switch and "Fix anywhere". `#/overview?blockers=1` lists every

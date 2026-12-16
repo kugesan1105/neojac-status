@@ -43,6 +43,11 @@ const TABS = [
     title: "Bugs",
     blurb: "What works wrongly or slowly, section by section. From GitHub issues and from building real apps on neojac.",
   },
+  {
+    id: "downloads", label: "Downloads", downloadsView: true,
+    title: "Downloads",
+    blurb: "",
+  },
 ];
 
 const FILTERS = [
@@ -104,6 +109,95 @@ function stackBar(items) {
     .join("")}</div>`;
 }
 
+/* ---------- downloads ---------- */
+const INSTALLERS = [
+  { os: "win", arch: "x64", name: "Windows", detail: "x64, setup program", ext: /\.exe$/i },
+  { os: "win", arch: "arm64", name: "Windows", detail: "arm64, setup program", ext: /\.exe$/i },
+  { os: "mac", arch: "arm64", name: "macOS", detail: "Apple Silicon, disk image", ext: /\.dmg$/i },
+  { os: "mac", arch: "x64", name: "macOS", detail: "Intel, disk image", ext: /\.dmg$/i },
+  { os: "linux", arch: "x64", name: "Linux", detail: "x86_64, .deb", ext: /\.deb$/i },
+  { os: "linux", arch: "arm64", name: "Linux", detail: "arm64, .deb", ext: /\.deb$/i },
+];
+const ARCH = { arm64: /arm64|aarch64/i, x64: /x64|x86_64|amd64/i };
+const ARCH_LABEL = { arm64: "arm64", x64: "x64" };
+let release = { status: "idle" };
+let visitor = { os: null, arch: "x64" };
+let menuOpen = false;
+
+function detectVisitor() {
+  const ua = navigator.userAgent;
+  const os = /Windows/.test(ua) ? "win" : /Macintosh|Mac OS X/.test(ua) ? "mac" : /Linux|X11/.test(ua) && !/Android/.test(ua) ? "linux" : null;
+  visitor = { os, arch: os === "mac" ? "arm64" : "x64" };
+  navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then((h) => {
+    if (h.architecture === "arm") visitor.arch = "arm64";
+    else if (h.architecture === "x86") visitor.arch = "x64";
+    if (state.tab === "downloads") render();
+  }).catch(() => {});
+}
+
+function loadRelease() {
+  const repo = DATA.config.downloads?.repo;
+  if (!repo || release.status !== "idle") return;
+  release = { status: "loading" };
+  fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } })
+    .then(async (res) => {
+      if (res.status === 404) return { status: "none" };
+      if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+      const r = await res.json();
+      const files = INSTALLERS.map((p) => ({ ...p, asset: r.assets.find((a) => p.ext.test(a.name) && ARCH[p.arch].test(a.name)) }))
+        .filter((p) => p.asset);
+      return { status: "ready", version: r.tag_name.replace(/^v/, ""), url: r.html_url, files };
+    })
+    .catch((err) => ({ status: "error", message: err.message }))
+    .then((next) => { release = next; if (state.tab === "downloads") render(); });
+}
+
+const megabytes = (bytes) => `${Math.round(bytes / 1048576)} MB`;
+const download = (p) => `<a class="dl-row" href="${esc(p.asset.browser_download_url)}"><b>${esc(p.name)}</b><span>${esc(p.detail)}</span></a>`;
+
+function downloadsHtml() {
+  const repo = DATA.config.downloads?.repo;
+  const releases = repo ? `https://github.com/${repo}/releases` : "";
+  const files = release.status === "ready" ? release.files : [];
+  const pick = files.find((p) => p.os === visitor.os && p.arch === visitor.arch) ?? files.find((p) => p.os === visitor.os) ?? files[0];
+  let action;
+  if (release.status === "ready" && pick) {
+    action = `<div class="dl-split">
+        <a class="dl-main" href="${esc(pick.asset.browser_download_url)}">Download for ${esc(pick.name)}</a>
+        <button class="dl-more" id="dl-more" type="button" aria-expanded="${menuOpen}" aria-label="Other systems"><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
+        <div class="dl-menu" ${menuOpen ? "" : "hidden"}>${files.map(download).join("")}<a class="dl-row all" href="${esc(release.url)}" target="_blank" rel="noopener"><b>All downloads</b></a></div>
+      </div>
+      <p class="dl-meta">neojac-t3code ${esc(release.version)}, ${esc(megabytes(pick.asset.size))}, for ${esc(pick.os === "mac" ? pick.detail.split(",")[0] : ARCH_LABEL[pick.arch])}. Free, with no account.</p>`;
+  } else if (release.status === "loading" || release.status === "idle") {
+    action = `<div class="dl-split"><span class="dl-main busy">Finding the latest release…</span></div>`;
+  } else {
+    const why = release.status === "none" ? "No public release yet." : `Could not reach GitHub (${esc(release.message)}).`;
+    action = `<p class="dl-meta">${why} ${releases ? `<a href="${esc(releases)}" target="_blank" rel="noopener">Releases on GitHub ↗</a>` : ""}</p>`;
+  }
+  const ext = DATA.config.downloads?.vscode_extension;
+  return `
+  <section class="dl-hero">
+    <h1>neojac-t3code<span>One download.</span></h1>
+    <p class="dl-lead">T3 Code with neojac built in: coding agents that know neojac, your project's architecture drawn as it changes, and an App tab that runs your app and calls its endpoints.</p>
+    ${action}
+  </section>
+  <section class="dl-others">
+    <h2>Other ways to use neojac</h2>
+    <div class="dl-grid">
+      ${ext ? `<article class="card dl-card">
+        <h3>VS Code</h3>
+        <p>The Jac extension, in the VS Code you already use. The Architecture and App panels come with its next release.</p>
+        <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(ext)}" target="_blank" rel="noopener">Open in Marketplace ↗</a>
+      </article>` : ""}
+      <article class="card dl-card">
+        <h3>neojac</h3>
+        <p>The neojac studio and toolchain on its own: the command line, the desktop app and every package ecosystem.</p>
+        <a class="btn" href="https://neojac.dev/" target="_blank" rel="noopener">neojac.dev ↗</a>
+      </article>
+    </div>
+  </section>`;
+}
+
 /* ---------- filtering ---------- */
 function matches(i, q) {
   if (!q) return true;
@@ -154,7 +248,7 @@ function go(tab, f = {}) {
 /* ---------- render ---------- */
 function renderTabs() {
   $("#tabs").innerHTML = TABS.map((t) => {
-    const n = t.id === "overview" ? "" : t.appsView ? `${programme().filter((a) => a.status !== "not-started").length}/${programme().length}` : tabItems(t).length;
+    const n = t.id === "overview" || t.downloadsView ? "" : t.appsView ? `${programme().filter((a) => a.status !== "not-started").length}/${programme().length}` : tabItems(t).length;
     const hot = t.hot && n ? " hot" : "";
     return `<button class="tab" role="tab" data-tab="${t.id}" aria-selected="${t.id === state.tab}">
       <span>${esc(t.label)}</span>${n !== "" ? `<span class="count${hot}">${n}</span>` : ""}</button>`;
@@ -173,6 +267,7 @@ function renderIntro(tab) {
         : state.f.area
           ? `<h1>${esc(state.f.area)}</h1><p>Everything still open in this section: what is missing, its bugs and its blockers.</p>`
           : `<h1>Everything open</h1><p>Every open item that matches the filters, missing or broken.</p>`)
+    : tab.downloadsView ? ""
     : tab.id === "overview"
       ? `<div class="hero"><div class="hero-text"><h1>${esc(tab.title)}</h1></div><div class="hero-art" aria-hidden="true"></div></div>`
       : `<h1>${esc(tab.title)}</h1><p>${esc(tab.blurb)}</p>`;
@@ -180,7 +275,7 @@ function renderIntro(tab) {
 
 function renderFilters(tab, base) {
   const el = $("#filters");
-  if (tab.appsView) { el.hidden = true; return; }
+  if (tab.appsView || tab.downloadsView) { el.hidden = true; return; }
   if (tab.id === "overview" && !state.q && !state.blockersOnly && !Object.values(state.f).some(Boolean)) { el.hidden = true; return; }
   el.hidden = false;
   const opts = (f) => {
@@ -371,7 +466,8 @@ function render() {
   renderFilters(tab, base);
   const view = $("#view");
   const filtered = state.q || state.blockersOnly || Object.values(state.f).some(Boolean);
-  if (tab.appsView) view.innerHTML = appsHtml();
+  if (tab.downloadsView) { loadRelease(); view.innerHTML = downloadsHtml(); }
+  else if (tab.appsView) view.innerHTML = appsHtml();
   else if (tab.id === "overview") view.innerHTML = filtered ? searchHtml() : overviewHtml();
   else if (tab.mixed) view.innerHTML = mixedHtml(applyFilters(base));
   else if (tab.cards) view.innerHTML = cardsHtml(applyFilters(base));
@@ -433,6 +529,7 @@ function closeItem() { if (!state.open) return; state.open = null; writeHash(fal
 function bind() {
   $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
   $("#view").addEventListener("click", (e) => {
+    if (e.target.closest("#dl-more")) { menuOpen = !menuOpen; return render(); }
     const li = e.target.closest(".sec li[data-id]");
     if (li) return openItem(li.dataset.id);
     const g = e.target.closest("[data-go]");
@@ -478,11 +575,15 @@ function bind() {
   });
   addEventListener("keydown", (e) => {
     const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName);
+    if (e.key === "Escape" && menuOpen) { menuOpen = false; render(); return; }
     if (e.key === "Escape") { if (state.open) closeItem(); else if (typing) document.activeElement.blur(); }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "/") { e.preventDefault(); $("#q").focus(); }
     const n = Number(e.key);
     if (n >= 1 && n <= TABS.length && !state.open) go(TABS[n - 1].id);
+  });
+  addEventListener("click", (e) => {
+    if (menuOpen && !e.target.closest(".dl-split")) { menuOpen = false; render(); }
   });
   addEventListener("hashchange", () => { readHash(); $("#q").value = state.q; render(); });
 }
@@ -496,7 +597,7 @@ function footer() {
     <a href="items.csv" download>Download CSV</a>
     <a href="template.csv" download>Blank sheet</a>
     ${tracker ? `<a href="https://github.com/${esc(tracker)}" target="_blank" rel="noopener">Source on GitHub</a>` : ""}
-    <span>Keys: <kbd>/</kbd> search · <kbd>1</kbd>–<kbd>4</kbd> views · <kbd>Esc</kbd> close</span>`;
+    <span>Keys: <kbd>/</kbd> search · <kbd>1</kbd>–<kbd>${TABS.length}</kbd> views · <kbd>Esc</kbd> close</span>`;
   const c = $("#contribute");
   if (tracker) c.href = `https://github.com/${tracker}/blob/main/CONTRIBUTING.md`; else c.remove();
 }
@@ -512,6 +613,7 @@ async function main() {
     return;
   }
   readHash();
+  detectVisitor();
   $("#q").value = state.q;
   const narrow = matchMedia("(max-width: 680px)");
   const placeholder = () => { $("#q").placeholder = narrow.matches ? "Search" : "Search features, bugs, issues…"; };
