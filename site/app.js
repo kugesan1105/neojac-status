@@ -186,12 +186,12 @@ function downloadsHtml() {
   </section>
   <section class="dl-others">
     <h2>Or bring neojac to the coding tool you already use</h2>
-    <p class="dl-sub">Each one needs neojac installed. They give your agents neojac's tools, and show your project's architecture and an App tab that runs your app.</p>
+    <p class="dl-sub">They give your agents neojac's tools, and show your project's architecture and an App tab that runs your app.</p>
     <div class="dl-list">
-      ${repo ? row("neojac-t3code", "T3 Code with neojac built in. A desktop app of its own.", action) : ""}
-      ${ext ? row("VS Code", "The Jac extension. The Architecture and App panels come with its next release.",
+      ${repo ? row("neojac-t3code", "T3 Code with neojac built in. A desktop app of its own; needs neojac installed.", action) : ""}
+      ${ext ? row("VS Code", "The Jac extension; needs neojac installed. The Architecture and App panels come with its next release.",
         `<a class="btn" href="https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(ext)}" target="_blank" rel="noopener">Open in Marketplace ↗</a>`) : ""}
-      ${plugin ? row("OpenCode", `A plugin. Run this, then open a neojac project in the <a href="https://opencode.ai/download" target="_blank" rel="noopener">OpenCode desktop app</a>: its side panel has the Architecture and App tabs. <a href="https://github.com/${esc(plugin)}#readme" target="_blank" rel="noopener">Setup notes ↗</a>`,
+      ${plugin ? row("OpenCode", `A plugin. Run this, then open a neojac project in the <a href="https://opencode.ai/download" target="_blank" rel="noopener">OpenCode desktop app</a>: its side panel has the Architecture and App tabs, and installs neojac in one click if it is missing. <a href="https://github.com/${esc(plugin)}#readme" target="_blank" rel="noopener">Setup notes ↗</a>`,
         `<div class="dl-cmd"><code>opencode plugin add github:${esc(plugin)}</code><button class="btn" id="dl-copy" type="button">Copy</button></div>`) : ""}
     </div>
   </section>`;
