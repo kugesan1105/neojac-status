@@ -183,24 +183,24 @@ function downloadsHtml() {
   const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
   const btn = (href, text) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${text} ↗</a>`;
   const card = (t) => `<article class="dl-card${t.wide ? " wide" : ""}">
-      <header><span class="dl-icon" style="--c:${t.color}">${t.mark}</span><div><h3>${t.name}</h3><span class="dl-kind">${t.kind}</span></div></header>
+      <header><span class="dl-logos">${t.logos.map((l) => `<img class="dl-logo${l.tile ? " tile" : ""}" src="${l.src}" alt="" width="38" height="38">`).join("")}</span><div><h3>${t.name}</h3><span class="dl-kind">${t.kind}</span></div></header>
       <div class="dl-act">${t.action}</div>
       <details class="dl-how"><summary title="How to set up" aria-label="How to set up"></summary><ol>${t.steps.map((x) => `<li>${x}</li>`).join("")}</ol></details>
     </article>`;
   const tools = [
-    ext && { name: "VS Code", kind: "Extension", mark: "VS", color: "#3b82f6",
+    ext && { name: "VS Code", kind: "Extension", logos: [{ src: "img/tools/vscode.png", tile: true }],
       action: btn(`https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(ext)}`, "Open in Marketplace"),
       steps: ["Install the Jac extension.", "Open a neojac project. If neojac is missing, the extension offers to install it.", "Run <b>Jac: Show Architecture</b> or <b>Jac: Show App</b>."] },
-    ext && { name: "Cursor and Antigravity", kind: "Extension", mark: "CA", color: "#8b5cf6",
+    ext && { name: "Cursor and Antigravity", kind: "Extension", logos: [{ src: "img/tools/cursor.png" }, { src: "img/tools/antigravity.png" }],
       action: btn(ovsx, "Open in Open VSX"),
       steps: ["In the editor's extensions, search for <b>Jac</b> and install it.", "If asked, pick neojac with <b>Jac: Select Environment</b>.", "Open a neojac project: the panels open from the command palette, and the agent uses neojac by itself."] },
-    claude && { name: "Claude Code", kind: "Plugin", mark: "CC", color: "#d97757",
+    claude && { name: "Claude Code", kind: "Plugin", logos: [{ src: "img/tools/claude.svg", tile: true }],
       action: code(`/plugin marketplace add ${claude}\n/plugin install neojac@neojac`),
       steps: ["Run the two commands above inside Claude Code.", "Restart Claude Code in a neojac project.", `Want the panels too? Run Claude Code in VS Code, Cursor or Antigravity with the Jac extension. ${link(`https://github.com/${claude}#readme`, "Setup notes ↗")}`] },
-    plugin && { name: "OpenCode", kind: "Plugin", mark: "OC", color: "#a1a1aa",
+    plugin && { name: "OpenCode", kind: "Plugin", logos: [{ src: "img/tools/opencode.png" }],
       action: code(`opencode plugin add github:${plugin}`),
       steps: ["Run the command above in a terminal.", `Open a neojac project in the ${link("https://opencode.ai/download", "OpenCode desktop app")}.`, `Open the side panel for the Architecture and App tabs. ${link(`https://github.com/${plugin}#readme`, "Setup notes ↗")}`] },
-    repo && { name: "neojac-t3code", kind: "Desktop app", mark: "T3", color: "#ff6b35",
+    repo && { name: "neojac-t3code", kind: "Desktop app", logos: [{ src: "img/logo.svg", tile: true }],
       action,
       steps: [`Install neojac from ${link("https://neojac.dev/", "neojac.dev")}.`, "Download and install the app.", "Open a neojac project: the Architecture and App tabs sit beside the chat."] },
   ].filter(Boolean);

@@ -591,13 +591,16 @@ main { padding-top: 28px; padding-bottom: 64px; }
 .dl-hero a.dl-main:hover { border-radius: 10px; }
 .dl-others { max-width: 1080px; margin: 0 auto 48px; }
 .dl-others h2 { font-size: 20px; margin: 0 0 20px; text-align: center; letter-spacing: -.01em; }
-.dl-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.dl-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 14px; }
 .dl-card { flex: 0 1 340px; min-width: 0; }
 .dl-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 18px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; transition: border-color .15s; }
 .dl-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2)); }
 .dl-card header { display: flex; align-items: center; gap: 12px; padding-right: 36px; }
 .dl-card h3 { margin: 0; font-size: 15px; }
-.dl-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; font: 700 13px/1 var(--mono); color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+.dl-logos { flex: none; display: flex; }
+.dl-logo { width: 38px; height: 38px; border-radius: 9px; object-fit: cover; }
+.dl-logo + .dl-logo { margin-left: -10px; box-shadow: 0 0 0 2px var(--panel); }
+.dl-logo.tile { padding: 7px; box-sizing: border-box; object-fit: contain; background: var(--panel-2); border: 1px solid var(--line-2); }
 .dl-kind { color: var(--muted); font-size: 12px; }
 .dl-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .dl-act .btn { color: var(--text); text-decoration: none; }
