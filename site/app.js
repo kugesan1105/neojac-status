@@ -177,8 +177,33 @@ function downloadsHtml() {
   const ext = DATA.config.downloads?.vscode_extension;
   const plugin = DATA.config.downloads?.opencode_plugin;
   const claude = DATA.config.downloads?.claude_plugin;
-  const cmd = (text) => `<div class="dl-cmd"><code>${esc(text)}</code><button class="btn dl-copy" type="button">Copy</button></div>`;
-  const row = (name, text, side) => `<article class="dl-tool"><div><h3>${name}</h3><p>${text}</p></div><div class="dl-side">${side}</div></article>`;
+  const copyBtn = (text, label) => `<button class="btn dl-copy" type="button" data-copy="${esc(text)}" data-label="${label}" title="${esc(text)}">${label}</button>`;
+  const code = (text) => `<span class="dl-code"><code>${esc(text)}</code>${copyBtn(text, "Copy")}</span>`;
+  const ovsx = ext ? `https://open-vsx.org/extension/${ext.split(".").map(encodeURIComponent).join("/")}` : "";
+  const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
+  const btn = (href, text) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${text} ↗</a>`;
+  const card = (t) => `<article class="dl-card${t.wide ? " wide" : ""}">
+      <header><span class="dl-icon" style="--c:${t.color}">${t.mark}</span><div><h3>${t.name}</h3><span class="dl-kind">${t.kind}</span></div></header>
+      <div class="dl-act">${t.action}</div>
+      <details class="dl-how"><summary title="How to set up" aria-label="How to set up"></summary><ol>${t.steps.map((x) => `<li>${x}</li>`).join("")}</ol></details>
+    </article>`;
+  const tools = [
+    ext && { name: "VS Code", kind: "Extension", mark: "VS", color: "#3b82f6",
+      action: btn(`https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(ext)}`, "Open in Marketplace"),
+      steps: ["Install the Jac extension.", "Open a neojac project. If neojac is missing, the extension offers to install it.", "Run <b>Jac: Show Architecture</b> or <b>Jac: Show App</b>."] },
+    ext && { name: "Cursor and Antigravity", kind: "Extension", mark: "CA", color: "#8b5cf6",
+      action: btn(ovsx, "Open in Open VSX"),
+      steps: ["In the editor's extensions, search for <b>Jac</b> and install it.", "If asked, pick neojac with <b>Jac: Select Environment</b>.", "Open a neojac project: the panels open from the command palette, and the agent uses neojac by itself."] },
+    claude && { name: "Claude Code", kind: "Plugin", mark: "CC", color: "#d97757",
+      action: code(`/plugin marketplace add ${claude}\n/plugin install neojac@neojac`),
+      steps: ["Run the two commands above inside Claude Code.", "Restart Claude Code in a neojac project.", `Want the panels too? Run Claude Code in VS Code, Cursor or Antigravity with the Jac extension. ${link(`https://github.com/${claude}#readme`, "Setup notes ↗")}`] },
+    plugin && { name: "OpenCode", kind: "Plugin", mark: "OC", color: "#a1a1aa",
+      action: code(`opencode plugin add github:${plugin}`),
+      steps: ["Run the command above in a terminal.", `Open a neojac project in the ${link("https://opencode.ai/download", "OpenCode desktop app")}.`, `Open the side panel for the Architecture and App tabs. ${link(`https://github.com/${plugin}#readme`, "Setup notes ↗")}`] },
+    repo && { name: "neojac-t3code", kind: "Desktop app", mark: "T3", color: "#ff6b35",
+      action,
+      steps: [`Install neojac from ${link("https://neojac.dev/", "neojac.dev")}.`, "Download and install the app.", "Open a neojac project: the Architecture and App tabs sit beside the chat."] },
+  ].filter(Boolean);
   return `
   <section class="dl-hero">
     <h1>neojac<span>One download.</span></h1>
@@ -188,18 +213,7 @@ function downloadsHtml() {
   </section>
   <section class="dl-others">
     <h2>Or bring neojac to the coding tool you already use</h2>
-    <p class="dl-sub">They give your agents neojac's tools, and show your project's architecture and an App tab that runs your app.</p>
-    <div class="dl-list">
-      ${repo ? row("neojac-t3code", "T3 Code with neojac built in. A desktop app of its own; needs neojac installed.", action) : ""}
-      ${ext ? row("VS Code", "The Jac extension, with the Architecture and App panels. It installs neojac in one click if it is missing.",
-        `<a class="btn" href="https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(ext)}" target="_blank" rel="noopener">Open in Marketplace ↗</a>`) : ""}
-      ${ext ? row("Cursor and Antigravity", "The same Jac extension, from Open VSX: search for Jac in the editor's extensions. The panels and the one-click install work as in VS Code. The editors' own agents get neojac's tools and skills too.",
-        `<a class="btn" href="https://open-vsx.org/extension/${ext.split(".").map(encodeURIComponent).join("/")}" target="_blank" rel="noopener">Open in Open VSX ↗</a>`) : ""}
-      ${plugin ? row("OpenCode", `A plugin. Run this, then open a neojac project in the <a href="https://opencode.ai/download" target="_blank" rel="noopener">OpenCode desktop app</a>: its side panel has the Architecture and App tabs, and installs neojac in one click if it is missing. <a href="https://github.com/${esc(plugin)}#readme" target="_blank" rel="noopener">Setup notes ↗</a>`,
-        cmd(`opencode plugin add github:${plugin}`)) : ""}
-      ${claude ? row("Claude Code", `A plugin. Run these two commands inside Claude Code, then restart it: the agent gets neojac's tools, skills and guidance, and offers to install neojac if it is missing. The panels come from the Jac extension when Claude Code runs in an editor. <a href="https://github.com/${esc(claude)}#readme" target="_blank" rel="noopener">Setup notes ↗</a>`,
-        cmd(`/plugin marketplace add ${claude}\n/plugin install neojac@neojac`)) : ""}
-    </div>
+    <div class="dl-grid">${tools.map(card).join("")}</div>
   </section>`;
 }
 
@@ -533,12 +547,19 @@ function closeItem() { if (!state.open) return; state.open = null; writeHash(fal
 /* ---------- events ---------- */
 function bind() {
   $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
+  // A setup popover closes on a click outside it, and opening one closes the others.
+  document.addEventListener("click", (e) => {
+    for (const d of document.querySelectorAll(".dl-how[open]")) if (!d.contains(e.target)) d.open = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") for (const d of document.querySelectorAll(".dl-how[open]")) d.open = false;
+  });
   $("#view").addEventListener("click", (e) => {
     if (e.target.closest("#dl-more")) { menuOpen = !menuOpen; return render(); }
     const copy = e.target.closest(".dl-copy");
     if (copy) {
-      const text = copy.previousElementSibling.textContent;
-      navigator.clipboard?.writeText(text).then(() => { copy.textContent = "Copied"; setTimeout(() => (copy.textContent = "Copy"), 1400); });
+      const label = copy.dataset.label;
+      navigator.clipboard?.writeText(copy.dataset.copy).then(() => { copy.textContent = "Copied"; setTimeout(() => (copy.textContent = label), 1400); });
       return;
     }
     const li = e.target.closest(".sec li[data-id]");
