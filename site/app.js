@@ -177,6 +177,7 @@ function downloadsHtml() {
   const ext = DATA.config.downloads?.vscode_extension;
   const plugin = DATA.config.downloads?.opencode_plugin;
   const claude = DATA.config.downloads?.claude_plugin;
+  const orca = DATA.config.downloads?.orca_plugin;
   const code = (text) => `<span class="dl-code"><code>${esc(text)}</code><button class="dl-copy" type="button" data-copy="${esc(text)}" title="Copy" aria-label="Copy"></button></span>`;
   const ovsx = ext ? `https://open-vsx.org/extension/${ext.split(".").map(encodeURIComponent).join("/")}` : "";
   const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
@@ -202,6 +203,9 @@ function downloadsHtml() {
     plugin && { name: "OpenCode", kind: "Plugin", wide: true, logos: [{ src: "img/tools/opencode.png" }],
       action: code(`opencode plugin add github:${plugin}`),
       steps: ["Run the command above in a terminal.", `Open a neojac project in the ${link("https://opencode.ai/download", "OpenCode desktop app")}.`, `Open the side panel for the Architecture and App tabs. ${link(`https://github.com/${plugin}#readme`, "Setup notes ↗")}`] },
+    orca && { name: "Orca", kind: "Plugin", wide: true, logos: [{ src: "img/tools/orca.png" }],
+      action: code(`orca plugin install ${orca}`),
+      steps: ["Run the command above in a terminal.", "Orca asks you to approve the plugin: run the command it prints.", `Open a neojac project in Orca and pick Architecture or App in the right sidebar. ${link(`https://github.com/${orca}#readme`, "Setup notes ↗")}`] },
   ].filter(Boolean);
   return `
   <section class="dl-hero">

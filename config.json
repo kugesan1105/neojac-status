@@ -14,6 +14,7 @@
     "repo": "kugesan1105/neojac-t3code",
     "vscode_extension": "jaseci-labs.jaclang-extension",
     "opencode_plugin": "kugesan1105/opencode-neojac",
-    "claude_plugin": "kugesan1105/neojac-claude"
+    "claude_plugin": "kugesan1105/neojac-claude",
+    "orca_plugin": "kugesan1105/orca-neojac"
   }
 }
